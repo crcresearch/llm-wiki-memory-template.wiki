@@ -1,0 +1,41 @@
+---
+type: index
+up: "[[Home_llm-wiki-memory-template]]"
+---
+
+# Index — llm-wiki-memory-template
+
+Catalog of all wiki pages, organized by category.
+
+## Overview
+- [Home](Home_llm-wiki-memory-template): project summary and navigation
+- [Schema](SCHEMA_llm-wiki-memory-template): conventions and operations reference
+- [Log](log_llm-wiki-memory-template): chronological record of wiki activity
+
+## Foundation
+- [Wiki-LLM-Pattern](Wiki-LLM-Pattern): compounding wiki vs RAG, three-layer architecture
+- [Three-Operations](Three-Operations): Query, Ingest, Lint
+- [Template-vs-Derived-Projects](Template-vs-Derived-Projects): template scaffolding vs instantiated project
+- [Agent-Overlays](Agent-Overlays): Claude Code, Cursor, none
+- [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
+
+## Mechanisms
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): Fuseki + SPARQL over wiki frontmatter
+- [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
+- [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
+- [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
+- [Log-Entry-Attribution](Log-Entry-Attribution): `by:` line + one commit per entry (PR #4)
+- [Sync-Flow](Sync-Flow): `ALWAYS_FILES` contract for template updates
+
+## Lessons learned
+- [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files
+- [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters): prompt-type hooks cannot be advisory
+- [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing
+
+## Open limitations
+- [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): dominant residual risk
+- [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing): issue #3, no declared edge inverses
+- [Limitation-Untested-Overlays](Limitation-Untested-Overlays): Cursor and `none` not behaviorally validated
+
+## Applied examples
+- [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as undergraduate tutor

@@ -1,0 +1,53 @@
+---
+type: index
+up: "[[WIKI-INDEX]]"
+---
+
+# llm-wiki-memory-template
+
+Wiki for the [llm-wiki-memory-template](https://github.com/crcresearch/llm-wiki-memory-template) repository: a template that gives any project a persistent, LLM-maintained, cross-linked Markdown wiki as durable memory, plus the agent-specific surfaces to make the pattern usable from Claude Code, Cursor, or other coding assistants.
+
+This wiki is itself an instance of the pattern it documents. The pages here capture how the template works, why each piece exists, what we have learned from real PRs and reviews, and what remains open.
+
+## Navigation
+
+- **[Index](index_llm-wiki-memory-template)**: full catalog of all wiki pages
+- **[Log](log_llm-wiki-memory-template)**: chronological record of wiki updates
+- **[Schema](SCHEMA_llm-wiki-memory-template)**: conventions and operations reference
+
+## Foundation
+
+- [Wiki-LLM-Pattern](Wiki-LLM-Pattern): the underlying idea, compounding wiki vs RAG, three-layer architecture
+- [Three-Operations](Three-Operations): Query, Ingest, Lint as the codified agent interface
+- [Template-vs-Derived-Projects](Template-vs-Derived-Projects): template scaffolding vs instantiated project
+- [Agent-Overlays](Agent-Overlays): Claude Code, Cursor, none; same pattern, different surfaces
+- [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
+
+## Mechanisms
+
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): `scripts/kg/`, Fuseki, SPARQL over wiki frontmatter
+- [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
+- [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
+- [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
+- [Log-Entry-Attribution](Log-Entry-Attribution): `by:` line + one commit per entry (PR #4)
+- [Sync-Flow](Sync-Flow): `ALWAYS_FILES` contract for propagating template updates
+
+## Lessons learned
+
+- [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files is a footgun
+- [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters): prompt-type hooks cannot be advisory
+- [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing protocol
+
+## Open limitations
+
+- [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): the dominant residual risk
+- [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing): issue #3, no declared edge inverses
+- [Limitation-Untested-Overlays](Limitation-Untested-Overlays): Cursor and `none` not behaviorally validated
+
+## Applied examples
+
+- [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as an undergraduate tutor
+
+## Getting Started
+
+This wiki is human-readable on GitHub or any Markdown renderer. Start at the Index to see all pages organized by category, or read the [Schema](SCHEMA_llm-wiki-memory-template) for conventions when adding new pages.
