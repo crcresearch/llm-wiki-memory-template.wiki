@@ -20,6 +20,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 - [Wiki-LLM-Pattern](Wiki-LLM-Pattern): the underlying idea, compounding wiki vs RAG, three-layer architecture
 - [Three-Operations](Three-Operations): Query, Ingest, Lint as the codified agent interface
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects): template scaffolding vs instantiated project
+- [Governance](Governance): three-tier model (base / variant / derived project), when to fork a variant, rebase discipline as variants proliferate
 - [Agent-Overlays](Agent-Overlays): Claude Code, Cursor, none; same pattern, different surfaces
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
 

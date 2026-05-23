@@ -16,6 +16,7 @@ Catalog of all wiki pages, organized by category.
 - [Wiki-LLM-Pattern](Wiki-LLM-Pattern): compounding wiki vs RAG, three-layer architecture
 - [Three-Operations](Three-Operations): Query, Ingest, Lint
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects): template scaffolding vs instantiated project
+- [Governance](Governance): three-tier model (base / variant / derived project), placement rule for new features, rebase discipline as variants proliferate
 - [Agent-Overlays](Agent-Overlays): Claude Code, Cursor, none
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
 
