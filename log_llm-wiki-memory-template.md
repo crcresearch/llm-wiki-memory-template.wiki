@@ -21,3 +21,11 @@ Chronological record of wiki activity.
 - Used typed edges (`extends:`, `criticizes:`, `supports:`) wherever the relationship is clear; treated `criticizes:` as the right edge from a Limitation page to the concept it limits, and from a Lesson page to the prior approach it corrects
 - Index updated with all 18 pages organized by category; every page has at least 2 outbound links and a See also section
 - Verification gate criteria all pass: index updated, log entry being appended (this one), cross-references bidirectional, frontmatter present and non-`untyped` on every page
+
+## [2026-05-23] ingest | Governance — three-tier model for proliferating variants
+- by: Chris Sweet via claude-code
+- Filed [Governance](Governance) in the Foundation category in response to the wiki-llm pattern spreading beyond the base template into specialized variants (chrissweet/llm-wiki-tutor-template, with codebase-onboarding and grant-authoring siblings under discussion after the symposium demo and SIMBA collaboration)
+- The page extends [Template-vs-Derived-Projects](Template-vs-Derived-Projects) by introducing a third tier (variant template) between the base and an instantiated project; the placement rule, fork-vs-flag criteria, rebase discipline, graduation trigger, and ownership / drift detection all derive from the three-tier model
+- Cross-references the existing [Sync-Flow](Sync-Flow) for the ALWAYS_FILES contract (escalated one tier — variants rebase from base the same way derived projects rebase from variants) and [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift) for the same footgun escalated to the variant tier
+- Three open questions flagged for resolution as the variant population grows beyond two or three: variant discovery, versioning (pin to SHA vs HEAD), cross-variant features
+- Home and Index updated in the Foundation category adjacent to Template-vs-Derived-Projects
