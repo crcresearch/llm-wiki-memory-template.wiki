@@ -27,6 +27,7 @@ Catalog of all wiki pages, organized by category.
 - [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
 - [Log-Entry-Attribution](Log-Entry-Attribution): `by:` line + one commit per entry (PR #4)
 - [Sync-Flow](Sync-Flow): `ALWAYS_FILES` contract for template updates
+- [Test-Harness](Test-Harness) (in review, PR #10): bash test harness + GitHub Actions workflow for structural validation
 
 ## Lessons learned
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files

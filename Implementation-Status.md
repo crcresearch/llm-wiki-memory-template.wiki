@@ -44,6 +44,12 @@ The wiki was authored after the template code shipped, from project notes. Some 
 |---|---|---|
 | Cursor overlay (per [[Agent-Overlays]] and [[Limitation-Untested-Overlays]]) | Files install correctly via `wiki/agents/cursor/setup.sh`; structurally validated | Behavioral validation: no live Cursor session has confirmed the procedures fire as designed |
 
+## In review (open PR, not yet merged into template `main`)
+
+| Feature / page | Where it lives | PR |
+|---|---|---|
+| [[Test-Harness]] | `chrissweet/llm-wiki-memory-template` branch `add-test-harness`; `scripts/test-mvp/` + `.github/workflows/test-harness.yml` | [#10](https://github.com/crcresearch/llm-wiki-memory-template/pull/10) (addresses issue #5; CI green on ubuntu-latest + macos-latest) |
+
 ## See also
 
 - [[Wiki-Corrections-Log]]: chronological record of corrections made to align the wiki with code reality
