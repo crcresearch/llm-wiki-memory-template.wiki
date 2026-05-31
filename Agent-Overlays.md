@@ -14,7 +14,10 @@ The wiki-llm pattern is agent-agnostic. The template supports multiple coding as
 |---|---|---|
 | `claude-code` | `.claude/commands/wiki-*.md`, `.claude/skills/wiki-*.md`, `.claude/settings.json`, optional `.claude/hooks/posttooluse-hook.sh` | **Behaviorally validated** in a live Claude Code session. See [Lesson-Validation-Methodology](Lesson-Validation-Methodology). |
 | `cursor` | `.cursor/rules/wiki-*.mdc` | Structurally validated only. See [Limitation-Untested-Overlays](Limitation-Untested-Overlays). |
-| `none` | (no agent files; the wiki, schema, and CLAUDE.md are the only surfaces) | Minimal mode, for editor-only or unsupported-agent use. Structurally validated only. |
+
+## Minimal mode (`--agent=none`)
+
+`scripts/instantiate.sh` accepts `--agent=none`, which installs no overlay at all. There is no `wiki/agents/none/` directory; the derived project ships only the llm-wiki core (the wiki, the SCHEMA, and the generated CLAUDE.md). The hypothesis is that a non-instructed agent (OpenCode, Pi, or any other coding assistant) can still benefit from the pattern by reading CLAUDE.md and following the documented procedures manually. Whether any specific agent actually does is empirical and currently open; see [Limitation-Untested-Overlays](Limitation-Untested-Overlays).
 
 ## Pattern: same procedure, different invocation
 
@@ -22,7 +25,6 @@ Each overlay implements the [Three-Operations](Three-Operations) (ingest, query,
 
 - **Claude Code** ships both *slash commands* (user-invoked from the UI) and *skills* (model-side procedures). The slash commands are a safety net; the skills are the proactive default. Each operation has both forms, and both forms must stay in sync; see [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift).
 - **Cursor** ships rules. `wiki-as-memory.mdc` is `alwaysApply` (injected into every prompt). The three operation rules (`wiki-experiment`, `wiki-source`, `wiki-lint`) are `Agent Requested` and can be invoked explicitly with `@wiki-experiment`, etc.
-- **The `none` overlay** ships no agent files. The procedures live in `CLAUDE.md` and `SCHEMA_<repo>.md`; whether a non-instructed agent follows them is empirical, and currently untested.
 
 ## DRY across overlays
 
@@ -45,3 +47,4 @@ Each overlay has its own `wiki/agents/<overlay>/setup.sh` that wires its surface
 - [Discipline-Gates](Discipline-Gates)
 - [PostToolUse-Hook](PostToolUse-Hook)
 - [Limitation-Untested-Overlays](Limitation-Untested-Overlays)
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-05-31 restructure separating minimal mode from true overlays

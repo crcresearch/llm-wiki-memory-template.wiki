@@ -1,12 +1,15 @@
 ---
 type: concept
 up: "[[Wiki-LLM-Pattern]]"
-tags: [kg, sparql, retrieval]
+status: aspirational
+tags: [kg, sparql, retrieval, not-yet-implemented]
 ---
 
 # Knowledge Graph Pipeline
 
-The frontmatter and body cross-references in the wiki feed an optional knowledge-graph pipeline that exposes the wiki as a SPARQL-queryable graph.
+> **NOT YET IMPLEMENTED.** This page describes a design sketch. `scripts/kg/build-graph.sh` does not exist in the template repo on `main` as of 2026-05-31. The page is preserved as a design target so the schema work that anticipates it (typed edges, frontmatter conventions) stays motivated. See [[Implementation-Status]] for the current real vs aspirational classification, and [[Wiki-Corrections-Log]] for the correction that flagged this.
+
+The frontmatter and body cross-references in the wiki are designed to feed an optional knowledge-graph pipeline that would expose the wiki as a SPARQL-queryable graph.
 
 ## What it does
 

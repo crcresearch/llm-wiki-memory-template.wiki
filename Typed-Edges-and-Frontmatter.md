@@ -6,7 +6,7 @@ tags: [conventions, frontmatter, edges]
 
 # Typed Edges and Frontmatter
 
-Every wiki page has YAML frontmatter declaring its `type:`, parent `up:`, and optional typed edges to other pages. This frontmatter is what makes the wiki queryable (via the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)) and what gives cross-references their semantic meaning.
+Every wiki page has YAML frontmatter declaring its `type:`, parent `up:`, and optional typed edges to other pages. This frontmatter is what gives cross-references their semantic meaning, and what would make the wiki queryable through the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (designed, not yet implemented; see [Implementation-Status](Implementation-Status)). The conventions are in force regardless, so the data is already in shape for the pipeline when it lands.
 
 ## Required fields
 

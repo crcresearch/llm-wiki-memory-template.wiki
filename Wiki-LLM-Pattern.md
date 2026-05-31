@@ -22,7 +22,7 @@ Most projects already have layers 1 and 3 implicitly. The pattern's contribution
 
 A RAG pipeline that indexes raw sources rediscovers, re-synthesizes, and re-explains the same things every session. There is no place for an insight to *settle*. The wiki is that place. Once filed, a finding is referenced by name (`[Markov-Chain-v5c2](Markov-Chain-v5c2)`) rather than rediscovered.
 
-Cross-references compound. Every new page that links to a finding makes the finding easier to surface next time. The wiki is also human-readable, version-controlled, and queryable through the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline). It is not a black box.
+Cross-references compound. Every new page that links to a finding makes the finding easier to surface next time. The wiki is also human-readable, version-controlled, and designed to be queryable through the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (not yet implemented; see [Implementation-Status](Implementation-Status)). It is not a black box.
 
 ## What the agent does
 
@@ -32,7 +32,7 @@ The conventions that make those operations interoperable across pages live in [T
 
 ## Origin
 
-Inspired by the [llm-wiki pattern](https://github.com/tobi/llm-wiki) in the Karpathy lineage. This template extends the original with agent overlays, a verification gate, a typed-edge ontology, attribution-aware logging, and a knowledge-graph pipeline.
+Inspired by the [llm-wiki pattern](https://github.com/tobi/llm-wiki) in the Karpathy lineage. This template extends the original with agent overlays, a verification gate, a typed-edge ontology, and attribution-aware logging. A knowledge-graph pipeline is designed but not yet implemented; see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline).
 
 ## See also
 

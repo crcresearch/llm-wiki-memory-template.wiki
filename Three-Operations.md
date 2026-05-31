@@ -30,7 +30,7 @@ When answering analytical questions, search the wiki first:
 2. Read those pages and synthesize an answer
 3. If the answer is valuable and reusable, offer to file it as a new page
 
-For *topology* questions ("what connects to what?"), use the SPARQL endpoint set up by [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline). For *content* questions ("what does this page say?"), read pages directly.
+For *topology* questions ("what connects to what?"), the planned [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) SPARQL endpoint is the intended path; it is not yet implemented (see [Implementation-Status](Implementation-Status)), so for now fall back to a `grep` across frontmatter. For *content* questions ("what does this page say?"), read pages directly.
 
 ## Lint (maintain)
 

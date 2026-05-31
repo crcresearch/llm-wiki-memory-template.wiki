@@ -21,7 +21,7 @@ Catalog of all wiki pages, organized by category.
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
 
 ## Mechanisms
-- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): Fuseki + SPARQL over wiki frontmatter
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (designed, not yet implemented): Fuseki + SPARQL over wiki frontmatter
 - [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
 - [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
 - [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
@@ -40,3 +40,7 @@ Catalog of all wiki pages, organized by category.
 
 ## Applied examples
 - [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as undergraduate tutor
+
+## Governance and meta
+- [Implementation-Status](Implementation-Status): current real vs aspirational classification for every wiki page
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): chronological record of corrections made to align the wiki with code

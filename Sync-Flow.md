@@ -9,28 +9,67 @@ tags: [sync, maintenance]
 
 How template improvements propagate from the template repository to existing derived projects.
 
-## The contract: `ALWAYS_FILES`
+## The contract: five arrays in two sync scripts
 
-`scripts/update-from-template.sh` and `scripts/check-template-version.sh` both maintain an allowlist named `ALWAYS_FILES`. A file's path is on the list iff the template wants that file synced into derived projects.
+`scripts/update-from-template.sh` and `scripts/check-template-version.sh` both maintain the same five arrays, byte-for-byte aligned with each other. Together they define what gets synced into derived projects, what gets re-substituted after sync, and what is deliberately not synced. The arrays as currently in `main`:
 
-Files on the list include:
+### `ALWAYS_FILES` (agent-agnostic core, always synced)
 
+Eight files that ship to every derived project regardless of overlay:
+
+- `llm-wiki.md`
 - `wiki/init-wiki.sh`
-- `wiki/agents/<overlay>/setup.sh`
-- `wiki/agents/<overlay>/templates/*.md` (per-overlay templates)
-- `wiki/agents/discipline-gates.md` and `wiki/agents/verification-gate.md` (agent-agnostic policy)
-- `.claude/commands/wiki-*.md` and `.claude/skills/wiki-*.md` (Claude Code surfaces)
-- `.cursor/rules/wiki-*.mdc` (Cursor surfaces)
-- `scripts/kg/*.sh` (KG pipeline)
+- `wiki/agents/README.md`
+- `wiki/agents/discipline-gates.md`
+- `wiki/agents/verification-gate.md`
+- `scripts/update-from-template.sh`
+- `scripts/check-template-version.sh`
+- `.gitignore`
 
-Files *not* on the list, deliberately:
+### `CLAUDE_FILES` (conditional on Claude Code presence)
 
-- `CLAUDE.md.template` and `README.md.template`: one-shot inputs to `instantiate.sh`. After instantiation the derived project owns `CLAUDE.md` and `README.md` directly; the template never tries to merge changes into them retroactively.
-- `scripts/instantiate.sh`: a one-shot file that self-deletes after a successful instantiation. Excluded from sync explicitly.
+Synced only if the derived project has `.claude/` or `wiki/agents/claude-code/`:
+
+- `.claude/commands/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
+- `.claude/skills/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
+- `wiki/agents/claude-code/setup.sh`
+- `wiki/agents/claude-code/README.md`
+- `wiki/agents/claude-code/templates/claude-md-snippet.md`
+- `wiki/agents/claude-code/templates/memory-seed.md`
+- `wiki/agents/claude-code/templates/session-start-hook.sh`
+
+### `CURSOR_FILES` (conditional on Cursor presence)
+
+Synced only if the derived project has `.cursor/` or `wiki/agents/cursor/`:
+
+- `.cursor/rules/wiki-as-memory.mdc`, `wiki-experiment.mdc`, `wiki-source.mdc`, `wiki-lint.mdc`
+- `wiki/agents/cursor/setup.sh`
+- `wiki/agents/cursor/README.md`
+
+### `ONE_SHOT_FILES` (consumed by `instantiate.sh`, never re-synced)
+
+Listed for documentation only; the sync logic does not iterate over this array:
+
+- `scripts/instantiate.sh` (self-deletes after a successful instantiation)
+- `CLAUDE.md.template` and `README.md.template` (consumed and removed by `instantiate.sh`; the derived project owns its `CLAUDE.md` and `README.md` directly thereafter)
+- `.claude/settings.json.template`
+- `.cursorrules.template`
+
+### `SUBSTITUTE_FILES` (require `{{REPO_NAME}}` substitution after sync)
+
+The wiki-* slash commands, skills, and cursor rules all ship with literal `{{REPO_NAME}}` tokens that must be substituted by the derived project's `$REPO_NAME` after pulling from `template/main`:
+
+- `.claude/commands/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
+- `.claude/skills/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
+- `.cursor/rules/wiki-as-memory.mdc`, `wiki-experiment.mdc`, `wiki-source.mdc`, `wiki-lint.mdc`
+
+### Not on any list
+
+`scripts/kg/` does not exist in the template repo on `main`; the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) page that describes it is aspirational (see [Implementation-Status](Implementation-Status)). When and if the pipeline ships, its files will be added to `ALWAYS_FILES` in both sync scripts; until then there is nothing to sync.
 
 ## The footgun
 
-Adding a new template file requires adding its path to `ALWAYS_FILES` in **both** sync scripts. Forgetting this is silent: derived projects simply never receive the file, while the per-overlay procedures that reference it find a dead reference. PR #1 hit this for both `discipline-gates.md` and `verification-gate.md`; Priscila caught it as review point 3 and the fix landed before merge. See [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift).
+Adding a new template file requires adding its path to the appropriate array in **both** sync scripts. Forgetting this is silent: derived projects simply never receive the file, while the per-overlay procedures that reference it find a dead reference. PR #1 hit this for both `discipline-gates.md` and `verification-gate.md`; Priscila caught it as review point 3 and the fix landed before merge. See [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift).
 
 ## Version stamping
 
@@ -45,3 +84,5 @@ Adding a new template file requires adding its path to `ALWAYS_FILES` in **both*
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Agent-Overlays](Agent-Overlays)
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift)
+- [Implementation-Status](Implementation-Status): why `scripts/kg/*.sh` is no longer listed here
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-05-31 rewrite of this contract section

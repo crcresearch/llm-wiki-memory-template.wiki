@@ -26,7 +26,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 
 ## Mechanisms
 
-- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): `scripts/kg/`, Fuseki, SPARQL over wiki frontmatter
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (designed, not yet implemented): `scripts/kg/`, Fuseki, SPARQL over wiki frontmatter
 - [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
 - [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
 - [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
@@ -48,6 +48,11 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 ## Applied examples
 
 - [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as an undergraduate tutor
+
+## Governance and meta
+
+- [Implementation-Status](Implementation-Status): current real vs aspirational classification for every wiki page
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): chronological record of corrections made to align the wiki with code
 
 ## Getting Started
 
