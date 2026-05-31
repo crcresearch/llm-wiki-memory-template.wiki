@@ -33,6 +33,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 - [Log-Entry-Attribution](Log-Entry-Attribution): `by:` line + one commit per entry (PR #4)
 - [Sync-Flow](Sync-Flow): `ALWAYS_FILES` contract for propagating template updates
 - [Test-Harness](Test-Harness) (in review, PR #10): bash test harness + GitHub Actions workflow for structural validation of template changes
+- [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) (aspirational): OCC-with-semantic-retry write protocol for wikis with multiple LLM-agent writers; prevents push-level collisions by construction
 
 ## Lessons learned
 
