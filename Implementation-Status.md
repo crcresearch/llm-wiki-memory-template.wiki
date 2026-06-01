@@ -37,7 +37,7 @@ The wiki was authored after the template code shipped, from project notes. Some 
 | [[Knowledge-Graph-Pipeline]] | `scripts/kg/build-graph.sh`, Fuseki integration, SPARQL endpoint | A dedicated PR implementing the script and the loader; until then, citations on other pages are softened to "designed, not yet implemented" |
 | `none` overlay as a true overlay | No `wiki/agents/none/` directory | `--agent=none` exists in `instantiate.sh` as a no-install flag; a true `none` overlay would document the no-agent path explicitly (probably not warranted) |
 | Inverse typed edges | No declared inverse vocabulary in SCHEMA | Open issue [#3](https://github.com/crcresearch/llm-wiki-memory-template/issues/3); fix sketched in [[Limitation-Inverse-Edges-Missing]] |
-| [[Multi-Agent-Write-Protocol]] | No agent overlay implements the protocol yet | Spec written; deterministic prototype in progress at `Omniscient_2/scripts/multi-agent-write-protocol-proto/`; LLM-driven prototype and template reference implementation deferred until the deterministic prototype validates the mechanics |
+| [[Multi-Agent-Write-Protocol]] | No agent overlay implements the protocol yet | Spec written (push-time-only design with complementary SessionStart auto-pull). Deterministic prototype lives in the template fork at `chrissweet/llm-wiki-memory-template:multi-agent-write-protocol-proto` (branched off `add-test-harness`); 9 scenarios PASS standalone and integrated into the test harness; CI green on ubuntu-latest and macos-latest. LLM-driven prototype and overlay reference implementation deferred until protocol direction is accepted upstream. |
 
 ## Partially implemented
 
