@@ -8,7 +8,7 @@ tags: [protocol, multi-agent, concurrency, occ, collision-free, design, not-yet-
 
 # Multi-Agent Write Protocol
 
-> **STATUS: design + prototype only.** The protocol is specified here and exercised by a deterministic prototype (with structural CI coverage via the test harness), but is not yet wired into any agent overlay or shipped in the template. The template's current concurrency story is `git pull --rebase` at session boundaries; this protocol is the proposed evolution for projects with two or more agent writers. See [[Implementation-Status]].
+> **STATUS: design + prototype shipped, production wiring is the gap.** The protocol is specified here and exercised by a deterministic prototype with 9/9 CI scenarios passing on `ubuntu-latest` + `macos-latest`. It is not yet wired into any agent overlay. The wiring is now empirically warranted — see [[Analysis-of-Wiki-Push-Race-Pattern]] for the 2026-06-12 `web_forager` production collision that surfaced the gap. Prior framing of this protocol as "for projects with two or more agent writers" was correct in intent; the framing as "aspirational" was misleading once the prototype CI-greened. See [[Implementation-Status]].
 
 A write protocol for wikis that have multiple LLM-agent writers and (by assumption) no human writers. Prevents push-level collisions by construction: agents work directly on local `main` (standard git workflow), and a thin `wiki-push` wrapper handles conflict resolution only when an optimistic push is rejected. A complementary `session_start` hook keeps the agent's read view fresh.
 
@@ -166,6 +166,7 @@ The agent does *not* need a separate reconciler, a coordinator service, a distri
 ## See also
 
 - [[Three-Operations]]: the wiki's read/write/lint operations; this protocol slots into the write side of ingest and lint.
-- [[Knowledge-Graph-Pipeline]]: orthogonal; the KG pipeline (also aspirational) consumes merged `main` state, regardless of how that state was produced.
-- [[Wiki-Corrections-Log]]: receipt for the 2026-06-01 redesign of this page.
-- [[Implementation-Status]]: tracks this page's `aspirational` status and links to the prototype.
+- [[Knowledge-Graph-Pipeline]]: orthogonal; the KG pipeline consumes merged `main` state, regardless of how that state was produced.
+- [[Wiki-Corrections-Log]]: receipts for the 2026-06-01 redesign of this page and the 2026-06-12 reclassification (aspirational → empirically needed).
+- [[Implementation-Status]]: tracks the protocol's status and links to the prototype.
+- [[Analysis-of-Wiki-Push-Race-Pattern]]: 2026-06-12 production collision analysis that reclassifies this protocol from aspirational to empirically needed; outlines the wiring PR.

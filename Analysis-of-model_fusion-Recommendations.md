@@ -110,3 +110,4 @@ The discipline of "before answering 'why X', check if there's a page on X" is re
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing): template issue #3, closed by #9(b)
 - [Governance](Governance): the three-tier model that argues against #10
 - [Discipline-Gates](Discipline-Gates): the rationalizations table that fires correctly but currently has nowhere to land its output
+- [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern): sister `type: analysis` page filed the same week from a different empirical incident (`web_forager` multi-writer collision); same dogfood pattern

@@ -55,3 +55,4 @@ For template changes, a PR description should state what *kind* of validation wa
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects): instantiation is the load-bearing path the structural half exercises
 - [Agent-Overlays](Agent-Overlays): the per-overlay behavioral checks that close out validation
 - [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): the field report's verification-against-filesystem methodology mirrors the structural + behavioral discipline
+- [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern): the Multi-Agent-Write-Protocol prototype is structurally validated (9/9 CI scenarios) but behavioral validation requires real LLM agents in the production write path; the wiring PR is that behavioral step

@@ -90,6 +90,24 @@ Lint pass after [[Analysis-of-model_fusion-Recommendations]] was filed and PR #3
 - [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
 - [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
 
+## 2026-06-12 (fourth pass, same day — Multi-Agent-Write-Protocol reclassification)
+
+User provided empirical data showing the `web_forager` derived project has 3-4 human+agent teams writing concurrently to the wiki sub-repo, with a 2026-06-12 production collision (Csweet1 push rejected after Omegaice advanced remote by 20 commits; conflict on `log_web_forager.md` from same-date entries by both authors; ~3 minute manual rebase recovery). This contradicts an assumption I had been making earlier in the session about wikis being "single-writer most of the time," and the wiki's classification of [[Multi-Agent-Write-Protocol]] as "aspirational" was incomplete. The protocol's reference implementation was shipped in PR #11 with 9/9 CI scenarios green; the gap is production wiring, not design.
+
+- by: Chris Sweet via claude-code
+
+- **[[Multi-Agent-Write-Protocol]]** banner: rewritten from "design + prototype only, not yet wired into any agent overlay or shipped in the template" to "design + prototype shipped, production wiring is the gap." Adds the empirical motivation (web_forager collision) and removes the misleading "aspirational" framing that conflated "designed" with "not implemented."
+- **[[Implementation-Status]]** row for Multi-Agent-Write-Protocol: rewritten. The "What is missing" column now says "Production wiring into the agent overlay. The protocol and reference implementation are not the gap." The Next-step column names the specific wiring tasks (source `protocol.sh` from skills, install pre-push hook, rename proto dir, add LLM-driven `resolve_fn`).
+- New page: **[[Analysis-of-Wiki-Push-Race-Pattern]]** (`type: analysis`, second page filed under this type; both pages acknowledge SCHEMA violation that PR #29 closes). Documents the empirical evidence, the gap analysis, and the wiring outline. Cross-references the source incident details, the proto's location, and the sister analysis page.
+- Bidirectional back-refs: added See-also entries to this new page on [[Analysis-of-model_fusion-Recommendations]] (sister analysis page) and [[Lesson-Validation-Methodology]] (the structural + behavioral discipline argument).
+- Index and Home updated per the just-shipped PR #32 category-level rule: the new page is significant enough to warrant a Home entry, not just an Index entry.
+
+### Verification debts still open
+
+- [[Applied-Example-Microelectronics-Tutor-Demo]] staleness (flagged 2026-05-31, still open).
+- [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
+- [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
+
 ## See also
 
 - [[Implementation-Status]]: current real vs aspirational classification
