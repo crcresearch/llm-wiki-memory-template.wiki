@@ -115,3 +115,15 @@ Chronological record of wiki activity.
 - Dogfood: this is the first lint pass under PR #32's convention (even though #32 itself has not yet merged). The fix-pattern — Home updated alongside Index when significant category-level changes land — is exactly what the new Verification Gate criterion will enforce mechanically once #32 lands.
 - Carry-forward debts unchanged: tutor-demo staleness, prompt-injection page's permission claims, Governance's tutor-template citation.
 - Verification gate: index unchanged (entries already present, this is a Home sync), log entry being appended (this one), Wiki-Corrections-Log entry added under today's date.
+
+## [2026-06-12] ingest | Analysis-of-Wiki-Push-Race-Pattern — empirical motivation for wiring Multi-Agent-Write-Protocol
+- by: Chris Sweet via claude-code
+- New page [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern) filed in response to a 2026-06-12 production collision in `wiki/web_forager.wiki/`. The `web_forager` derived project has 3-4 human+agent teams writing concurrently; Csweet1's push was rejected after Omegaice advanced remote by 20 commits in the interim; recovery required ~3 minutes of manual rebase (conflict on `log_web_forager.md` from same-date entries).
+- Verdict: the [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) prototype at `scripts/multi-agent-write-protocol-proto/` (shipped PR #11, 9/9 CI scenarios green) handles exactly this collision shape automatically via `wiki_push`'s mechanical union-merge for `log_*` files. Currently nothing in the agent overlay sources `protocol.sh`; the only callers are the 9 CI scenarios. The proto is implemented but not wired.
+- Reclassification: Multi-Agent-Write-Protocol's banner rewritten from "design + prototype only" to "design + prototype shipped, production wiring is the gap." Implementation-Status's row updated to name the wiring as the specific gap, not the design.
+- Second `type: analysis` page filed (after Analysis-of-model_fusion-Recommendations); both acknowledge the SCHEMA violation PR #29 will close.
+- Cross-references: Multi-Agent-Write-Protocol gains See-also entry to this page; Analysis-of-model_fusion-Recommendations and Lesson-Validation-Methodology gain back-refs as sister/related pages.
+- Index updated under Applied examples (immediately after Analysis-of-model_fusion-Recommendations). Home updated per PR #32's category-level rule: the page is significant enough to merit a Home representative-link slot.
+- Memory side: saved [[project-web-forager-wiki-multi-writer]] and [[feedback-wiki-write-default-multi-writer]] to personal memory so future sessions default to "multi-writer matters now" for any llm-wiki-template-derived wiki.
+- Follow-up: PR6 (deferred to a separate planning round) will wire `agent_session_start` and `wiki_push` into the agent overlay's actual write path, rename the proto directory, and add the pre-push hook.
+- Verification gate: index updated, log entry being appended (this one), Wiki-Corrections-Log entry added, bidirectional links in place, frontmatter present (type: analysis acknowledged as PR #29 dogfood).
