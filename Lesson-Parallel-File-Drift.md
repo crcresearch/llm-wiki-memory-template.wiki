@@ -39,3 +39,4 @@ If you are about to commit a change to a template asset, ask: does this content 
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
 - [Governance](Governance): same footgun escalated to the variant tier
 - [Agent-Overlays](Agent-Overlays): the per-overlay parallel-form (slash command vs skill) where this lesson originated
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): drift caveats invoked for the page-type and SCHEMA recommendations in the field report

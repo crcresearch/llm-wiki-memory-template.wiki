@@ -54,3 +54,4 @@ For template changes, a PR description should state what *kind* of validation wa
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing): surfaced by behavioral testing during PR #4
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects): instantiation is the load-bearing path the structural half exercises
 - [Agent-Overlays](Agent-Overlays): the per-overlay behavioral checks that close out validation
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): the field report's verification-against-filesystem methodology mirrors the structural + behavioral discipline

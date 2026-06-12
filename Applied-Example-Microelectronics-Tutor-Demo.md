@@ -51,3 +51,4 @@ The pitch is *AI that knows the course makes exploring the course material the e
 - [Three-Operations](Three-Operations)
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
 - [Agent-Overlays](Agent-Overlays)
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): sister field report from the `PaperAnalyticalDeviceND/model_fusion` derived project, a second empirical test from a different domain

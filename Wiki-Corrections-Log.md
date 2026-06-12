@@ -59,6 +59,22 @@ Lint surfaced 70 asymmetric link pairs. Most are intentional (index/log roll-ups
 - `[[Limitation-Prompt-Injection-Residual]]` permission-model claims still not audited against `.claude/settings.json.template`.
 - `[[Governance]]` mention of `chrissweet/llm-wiki-tutor-template` still not verified.
 
+## 2026-06-12 (second pass, same day)
+
+Continued lint after the user requested a content review of [[Lessons-Learned-From-model_fusion]]. The page declared "verified against HEAD `fc2472a` (2026-06-04)" but `fc2472a` does not resolve in the current `crcresearch/llm-wiki-memory-template` history (likely a fork-local SHA). Today's HEAD is `88f4624` (2026-06-12). Three commits between the original snapshot and HEAD touch the field report's recommendations.
+
+- by: Chris Sweet via claude-code
+
+- **[[Lessons-Learned-From-model_fusion]]**: refreshed verification snapshot to HEAD `88f4624`. Headline tally updated from "0 / 2 / 10" to "0 fully addressed / 3 partial / 9 missing", and the separate recursive-bootstrap finding moved from "open proposal" to "RESOLVED in PR #25". Row 9 (reciprocal-edge discipline) refined: the inverse-edge vocabulary shipped in `wiki/Edge-Types.md.template` via PR #16 (commit `b86c9e4`), so the gap narrowed from "vocabulary itself unimplemented" to "vocabulary shipped, not yet wired into init-wiki.sh page-type list, PostToolUse hook does not enforce". The body of #9(a) rewritten to reflect the shipped vocabulary and to reference the [[Knowledge-Graph-Pipeline]] as shipped (PR #14) rather than designed. Provenance section path corrected from `/Users/csweet1/Documents/projects/TCF/llm-wiki-memory-template/` (does not exist) to the actual checkout at `/Users/csweet1/Documents/projects/CRS_research/llm-wiki-memory-template/`, and the unresolvable `fc2472a` SHA flagged as fork-local.
+- **The recursive bootstrap problem section**: rewritten from "Proposed fix" to "RESOLVED in PR #25", with the specific behavior of `scripts/instantiate.sh --dev-self` enumerated (wiki clone expectation, real `CLAUDE.md` render, SessionStart + PostToolUse hook install, gitignored artifacts).
+- **Bidirectional back-references added** (5 of 10 entries in the field report's `related:` frontmatter). All 10 were one-way at filing time. Patched the high-value subset on [[Applied-Example-Microelectronics-Tutor-Demo]] (sister page, second empirical test), [[Lesson-Hook-Type-Matters]] (command-type hook requirement), [[Lesson-Parallel-File-Drift]] (drift caveat invoked for #4 and #10), [[Lesson-Validation-Methodology]] (filesystem-verification methodology), [[Limitation-Inverse-Edges-Missing]] (#9 builds on it). The other 5 entries ([[Verification-Gate]], [[Discipline-Gates]], [[Three-Operations]], [[PostToolUse-Hook]], [[Implementation-Status]]) left one-way consistent with the morning's rule for heavily-linked foundational and roll-up pages.
+
+### Verification debts still open
+
+- [[Applied-Example-Microelectronics-Tutor-Demo]] staleness (flagged 2026-05-31, today is 2026-06-12, still open).
+- [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
+- [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
+
 ## See also
 
 - [[Implementation-Status]]: current real vs aspirational classification

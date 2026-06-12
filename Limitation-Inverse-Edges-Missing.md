@@ -44,3 +44,4 @@ Open issue #3 against `crcresearch/llm-wiki-memory-template`. Not yet implemente
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): the field report's recommendation #9 builds on this limitation; refined after PR #16 shipped the inverse-edge vocabulary

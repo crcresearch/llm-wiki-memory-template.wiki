@@ -46,3 +46,4 @@ Live behavioral testing in a real Claude Code session, run from a freshly-instan
 - [PostToolUse-Hook](PostToolUse-Hook)
 - [Verification-Gate](Verification-Gate)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): the field report whose hook recommendations all assume the command-type discipline this lesson establishes

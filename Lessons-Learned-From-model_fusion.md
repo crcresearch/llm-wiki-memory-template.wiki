@@ -17,16 +17,20 @@ tags: [lesson, applied-example, model_fusion, implementation-gaps, hooks, schema
 
 # Lessons Learned From `model_fusion`
 
-A field report from a long Claude Code session in the `PaperAnalyticalDeviceND/model_fusion` derived project that surfaced empirical gaps between *what the LLM-Wiki pattern claims* and *what derived projects actually have installed*. The session generated 12 improvement recommendations; verification against this template's HEAD (`fc2472a`, 2026-06-04) found 0 fully addressed, 2 partially addressed, 10 still missing.
+A field report from a long Claude Code session in the `PaperAnalyticalDeviceND/model_fusion` derived project that surfaced empirical gaps between *what the LLM-Wiki pattern claims* and *what derived projects actually have installed*. The session generated 12 improvement recommendations plus one separate finding (the "recursive bootstrap problem"). Verification against this template's HEAD (`88f4624`, 2026-06-12) found 0 of 12 fully addressed, 3 partially addressed, 9 still missing — and the recursive bootstrap problem RESOLVED in PR #25.
 
 This is filed as a sister page to [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo) — a second empirical test of the template, from a different domain (NIR + PAD pharma analytics rather than undergraduate electronics) and a different scale (43 wiki pages, 24 experiments, ~5 months of active curation).
 
 > Headline: 0 of 12 original recommendations are fully addressed by the
-> current template; 2 are partially addressed (the recommendation
-> refines accordingly); 10 are still missing entirely. v1's
-> recommendations hold up against the latest template.
+> current template; 3 are partially addressed (#1 SessionStart, #6
+> PostToolUse compounding metric — the existing hook is where it would
+> land, and #9 reciprocal edges, refined below now that PR #16 has
+> shipped the inverse-edge vocabulary); 9 are still missing. The separate
+> "recursive bootstrap problem" finding has been RESOLVED in PR #25 via
+> the new `scripts/instantiate.sh --dev-self` flag. v1's recommendations
+> hold up against the latest template.
 
-## Verification table (vs current template HEAD `fc2472a`, 2026-06-04)
+## Verification table (vs current template HEAD `88f4624`, 2026-06-12)
 
 | # | Recommendation | Status |
 |---|---|---|
@@ -38,7 +42,7 @@ This is filed as a sister page to [Applied-Example-Microelectronics-Tutor-Demo](
 | 6 | PostToolUse hook records compounding-ratio metric | STILL MISSING |
 | 7 | Lint as a scheduled / forced operation | STILL MISSING |
 | 8 | Claude-memory vs wiki boundary declared in CLAUDE.md | STILL MISSING |
-| 9 | Force reciprocal-edge discipline at write time | **PARTIAL** — [Verification-Gate](Verification-Gate) prose includes the check; no mechanism enforces it; inverse-edge vocabulary itself is unimplemented (template issue #3, see [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)) |
+| 9 | Force reciprocal-edge discipline at write time | **PARTIAL** — inverse-edge vocabulary now shipped in `wiki/Edge-Types.md.template` via PR #16 (commit `b86c9e4`); not yet wired into `wiki/init-wiki.sh`'s generated SCHEMA page-type list, and the PostToolUse hook does not enforce reciprocal edges. [Verification-Gate](Verification-Gate) prose still carries the check. See [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing) (template issue #3) |
 | 10 | Project-typed SCHEMA at instantiate time | STILL MISSING |
 | 11 | CLAUDE.md re-injection mid-session | STILL MISSING |
 | 12 | Visible filing-footer in chat transcript | STILL MISSING |
@@ -105,10 +109,14 @@ vocabulary needed for clean reciprocal edges doesn't exist yet.
 
 **Fix**: two parts.
 
-(a) Land the inverse-edge vocabulary upstream (template issue #3):
-add `extended_by`, `supported_by`, `criticized_by`, `up_of` to SCHEMA
-with the OWL `owl:inverseOf` mapping the existing
-[Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) design proposes.
+(a) PR #16 (commit `b86c9e4`) shipped the inverse-edge vocabulary at
+`wiki/Edge-Types.md.template`: 12 forward predicates and their
+inverses (`supportedBy`, `criticizedBy`, `hasPart`, …) with the
+`owl:inverseOf` mapping the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)
+(shipped in PR #14 as `scripts/kg/`) consumes. The remaining work is
+wiring the inverse names into `wiki/init-wiki.sh`'s generated SCHEMA
+page-type frontmatter list so that derived projects' SCHEMA validates
+them, and into the per-overlay procedures' frontmatter check.
 
 (b) Extend the existing opt-in PostToolUse hook (already command-type;
 already wired to `Write|Edit` on wiki paths) to parse the edited file's
@@ -363,31 +371,34 @@ the next priority because it addresses
 [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
 which the template authors have already prioritised.
 
-## The recursive bootstrap problem
+## The recursive bootstrap problem — RESOLVED (PR #25)
 
-A separate finding from the same session, worth flagging here as a
+A separate finding from the same session, originally flagged here as a
 template UX bug: **a fresh clone of `crcresearch/llm-wiki-memory-template`
-does not land a contributor with llm-wiki context.** The template has
+did not land a contributor with llm-wiki context.** The template had
 `CLAUDE.md.template` (placeholders), no `wiki/<repo>.wiki/`, and no
-hooks installed. So when someone clones the template to *develop on
-the template itself*, they lose the very mechanism they're trying to
-improve. The template authors maintain their own llm-wiki at the
-GitHub Wiki level (this very page is one of theirs), but cloning the
-template repo doesn't pull it down.
+hooks installed. So when someone cloned the template to *develop on
+the template itself*, they lost the very mechanism they were trying to
+improve. The template authors maintain their llm-wiki at the GitHub
+Wiki level, but cloning the template repo did not pull it down.
 
-**Proposed fix** — a dev-mode bootstrap step in `scripts/instantiate.sh`
-(or a sibling `scripts/dev-bootstrap.sh`) that:
+**Resolved in PR #25** (commit `88f4624`, "instantiate.sh: add
+--dev-self flag for template-contributor self-dogfooding"). Running
+`scripts/instantiate.sh --dev-self` now does exactly the dev-mode
+bootstrap this finding proposed:
 
-1. Clones the template's own GitHub Wiki to `wiki/llm-wiki-memory-template.wiki/`
-   in the local working tree.
-2. Writes a real (non-`.template`) `CLAUDE.md` pointing the agent at
-   this local wiki.
-3. Both artifacts are gitignored and excluded from the instantiate
-   allowlist, so they never propagate into derived projects.
+1. Expects the template's own GitHub Wiki cloned to
+   `wiki/llm-wiki-memory-template.wiki/` (the contributor performs the
+   wiki clone explicitly before running the flag).
+2. Renders a real (non-`.template`) `CLAUDE.md` targeting the template
+   repo itself, with the agent pointed at the local wiki.
+3. Installs SessionStart and PostToolUse hooks into `.claude/hooks/`.
+4. Gitignores the dev-mode artifacts (`CLAUDE.md`, the wiki sub-tree,
+   the installed hooks) so they never propagate into derived projects.
 
-The principle: the template should eat its own dogfood *at the
-filesystem level*, not just on GitHub Wiki. Recursive bootstrap is the
-fix.
+The underlying principle holds: the template should eat its own
+dogfood *at the filesystem level*, not just on GitHub Wiki. PR #25
+made that explicit.
 
 ## Methodology for verifying this report in your project
 
@@ -412,13 +423,24 @@ pages acknowledge.
 
 ## Provenance
 
-Verification performed 2026-06-12 against:
+Originally verified 2026-06-12 against `fc2472a` (2026-06-04, "Add
+Edge-Types vocabulary page + Variant 1 inline annotation conventions"),
+a fork-local SHA that does not resolve in `crcresearch/llm-wiki-memory-template`'s
+current `main`. Refreshed same-day against:
 
-- `crcresearch/llm-wiki-memory-template` at HEAD `fc2472a`
-  (2026-06-04, "Add Edge-Types vocabulary page + Variant 1 inline
-  annotation conventions").
+- `crcresearch/llm-wiki-memory-template` at HEAD `88f4624`
+  (2026-06-12, "instantiate.sh: add --dev-self flag for
+  template-contributor self-dogfooding").
 - Local checkout at
-  `/Users/csweet1/Documents/projects/TCF/llm-wiki-memory-template/`.
+  `/Users/csweet1/Documents/projects/CRS_research/llm-wiki-memory-template/`.
+
+The same-day refresh found three commits between the original
+verification and HEAD that touched the 12 recommendations: PR #14
+(`scripts/kg/`, the KG pipeline), PR #16 (`wiki/Edge-Types.md.template`,
+inverse-edge vocabulary), and PR #25 (`--dev-self`, the recursive
+bootstrap resolution). Rows 9 and the recursive-bootstrap section
+updated accordingly; rows 2-8 and 10-12 unchanged. See
+[Wiki-Corrections-Log](Wiki-Corrections-Log) for the receipt.
 
 Three derived projects sampled for empirical state:
 
