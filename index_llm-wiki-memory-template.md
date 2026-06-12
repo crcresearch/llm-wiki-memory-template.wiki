@@ -42,7 +42,8 @@ Catalog of all wiki pages, organized by category.
 
 ## Applied examples
 - [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as undergraduate tutor
-- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): field report from a long Claude Code session in `PaperAnalyticalDeviceND/model_fusion` (NIR + PAD pharma analytics, 43 wiki pages, ~5 months of curation). Surfaces 12 implementation gaps verified against current template HEAD: 0 fully addressed, 2 partial, 10 still missing. Includes the recursive-bootstrap problem (a fresh template clone has no llm-wiki context) and a proposed dev-bootstrap fix
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): field report from a long Claude Code session in `PaperAnalyticalDeviceND/model_fusion` (NIR + PAD pharma analytics, 43 wiki pages, ~5 months of curation). Surfaces 12 implementation gaps verified against current template HEAD `88f4624` (2026-06-12): 0 fully addressed, 3 partial, 9 still missing. The separate "recursive bootstrap" finding is RESOLVED in PR #25 via `scripts/instantiate.sh --dev-self`
+- [Analysis-of-model_fusion-Recommendations](Analysis-of-model_fusion-Recommendations): assessment of the 12 recommendations above. Endorses #1, #4, #8, #9(b) as the high-value cluster; pushes back on #10 (variant proliferation), #6 (wrong mechanism — belongs in lint over the KG), #11 (overlaps with auto-compact), #2 (false-positive risk). First page filed under `type: analysis`, which is itself recommendation #4 — the page is empirical evidence for the gap
 
 ## Governance and meta
 - [Implementation-Status](Implementation-Status): current real vs aspirational classification for every wiki page

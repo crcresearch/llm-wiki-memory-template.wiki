@@ -465,3 +465,4 @@ wiki claims) for this report.
 - [Verification-Gate](Verification-Gate) and [Discipline-Gates](Discipline-Gates) — existing prose mechanisms the recommendations complement
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing) — template issue #3 referenced in recommendation #9
 - [Three-Operations](Three-Operations) — Ingest / Query / Lint as the framework these recommendations operate within
+- [Analysis-of-model_fusion-Recommendations](Analysis-of-model_fusion-Recommendations) — independent assessment of which of the 12 recommendations are highest value, and which to push back on or reframe
