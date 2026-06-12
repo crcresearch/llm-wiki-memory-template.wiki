@@ -39,3 +39,4 @@ The hook is not installed by default. Users add it explicitly via the `--posttoo
 - [Verification-Gate](Verification-Gate)
 - [Agent-Overlays](Agent-Overlays)
 - [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters)
+- [Lesson-Validation-Methodology](Lesson-Validation-Methodology): the behavioral pass that caught the original prompt-vs-command bug

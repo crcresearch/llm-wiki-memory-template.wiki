@@ -29,7 +29,7 @@ The SCHEMA's "Edges as Interface Operations" section would grow a small inverses
 
 And the operation contracts would say: "when adding a back-reference, use the declared inverse, not `related:`."
 
-The [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) would need to know about the inverse pairs too, so a query for "what supports X" returns the same set whether the data was filed forward or inverted. SPARQL supports this natively via `owl:inverseOf` declarations on the predicates. The KG pipeline itself is also not yet implemented (see [Implementation-Status](Implementation-Status)); both this limitation and the KG belong to the same future work.
+The [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) needs to know about the inverse pairs too, so a query for "what supports X" returns the same set whether the data was filed forward or inverted. SPARQL supports this natively via `owl:inverseOf` declarations on the predicates; the KG pipeline (`scripts/kg/`) already materialises inverses via SPARQL CONSTRUCT during the build, but only for the inverse pairs the SHACL spec declares. Adding the inverses listed above to the spec would close the loop for both the wiki convention and the KG.
 
 ## Why it has not been fixed yet
 

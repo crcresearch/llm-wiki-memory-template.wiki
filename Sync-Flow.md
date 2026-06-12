@@ -65,7 +65,7 @@ The wiki-* slash commands, skills, and cursor rules all ship with literal `{{REP
 
 ### Not on any list
 
-`scripts/kg/` does not exist in the template repo on `main`; the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) page that describes it is aspirational (see [Implementation-Status](Implementation-Status)). When and if the pipeline ships, its files will be added to `ALWAYS_FILES` in both sync scripts; until then there is nothing to sync.
+`scripts/kg/` (the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline), shipped in PR #14) exists in the template repo but is **not yet listed in `ALWAYS_FILES`** in either sync script. Derived projects therefore do not automatically receive the KG pipeline on `update-from-template.sh`. The current plan is to ship it as an opt-in feature under `features/kg/` (using the feature-flag framework from [RFC #13](https://github.com/crcresearch/llm-wiki-memory-template/issues/13)) rather than promoting it to `ALWAYS_FILES`.
 
 ## The footgun
 
@@ -84,5 +84,7 @@ Adding a new template file requires adding its path to the appropriate array in 
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Agent-Overlays](Agent-Overlays)
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift)
-- [Implementation-Status](Implementation-Status): why `scripts/kg/*.sh` is no longer listed here
-- [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-05-31 rewrite of this contract section
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): the `scripts/kg/` payload that is not yet in `ALWAYS_FILES`
+- [Governance](Governance): the three-tier model that frames where new template assets get placed
+- [Implementation-Status](Implementation-Status): current real-vs-aspirational classification
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): receipts for the 2026-05-31 rewrite of this contract section and the 2026-06-12 KG-now-implemented correction

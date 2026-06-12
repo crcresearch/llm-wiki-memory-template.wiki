@@ -29,6 +29,36 @@ This entry coincides with the creation of [[Implementation-Status]] and this log
 - [[Limitation-Prompt-Injection-Residual]]: describes the permission model in `.claude/settings.json.template`; the specific claims were not audited against the file this round.
 - [[Governance]]: references `chrissweet/llm-wiki-tutor-template` as an existing variant; the repo's existence was not verified this round.
 
+## 2026-06-12
+
+Lint pass after the KG pipeline shipped in PR #14 (template commit `2018186`, "scripts/kg/: KG build pipeline (rdflib + pyshacl) + harness coverage"). The wiki still described the pipeline as aspirational across nine pages. Reclassified to implemented, technical details corrected (rdflib + pyshacl in-process, not Fuseki at `localhost:3030`), and a distribution caveat added: `scripts/kg/` is in the template but **not yet in `ALWAYS_FILES`**, so derived projects do not receive it on update.
+
+- by: Chris Sweet via claude-code
+
+- **[[Knowledge-Graph-Pipeline]]**: rewritten. Banner removed; `status: aspirational` → `status: implemented`; architecture section now describes rdflib + pyshacl in-process with optional Fuseki, matching `scripts/kg/README.md`. New "Distribution to derived projects" section flags the `ALWAYS_FILES` gap.
+- **[[Implementation-Status]]**: row for Knowledge-Graph-Pipeline moved from Aspirational to Implemented; the new row records the `ALWAYS_FILES` caveat and the likely path via `features/`.
+- Softened "(not yet implemented)" parentheticals across [[Wiki-LLM-Pattern]], [[Three-Operations]], [[Typed-Edges-and-Frontmatter]], [[SCHEMA_llm-wiki-memory-template]] (three locations), [[Limitation-Inverse-Edges-Missing]], and [[index_llm-wiki-memory-template]]. Each now references the pipeline as an existing feature rather than a designed-but-pending one.
+- **[[Sync-Flow]]**: "Not on any list" subsection rewritten. Old framing ("scripts/kg/ does not exist on `main`") is now incorrect; the pipeline exists but is not in `ALWAYS_FILES`, with the `features/` framework named as the planned distribution path.
+- **[[Wiki-LLM-Pattern]]** line 23: replaced the placeholder example `[Markov-Chain-v5c2](Markov-Chain-v5c2)` (dead link, only an illustration) with a real wiki page name to keep the example from showing up as a dead link to the lint pass and the KG.
+
+### Bidirectional back-references added (same pass)
+
+Lint surfaced 70 asymmetric link pairs. Most are intentional (index/log roll-ups). The high-value subset for concept ↔ lesson/limitation pairs was patched in the same commit so the back-references match the forward edges' semantics rather than appearing only in the log:
+
+- `Verification-Gate`, `Discipline-Gates` → backlink `Limitation-Prompt-Injection-Residual`
+- `Lesson-Validation-Methodology` → backlink `Limitation-Inverse-Edges-Missing`, `Template-vs-Derived-Projects`, `Agent-Overlays`
+- `Lesson-Parallel-File-Drift` → backlink `Governance`, `Agent-Overlays`
+- `Template-vs-Derived-Projects` → backlink `Wiki-LLM-Pattern`, `Governance`
+- `PostToolUse-Hook` → backlink `Lesson-Validation-Methodology`
+- `Agent-Overlays` → backlink `Lesson-Validation-Methodology`, `Lesson-Parallel-File-Drift`
+- `Sync-Flow` See-also section refreshed with `Knowledge-Graph-Pipeline`, `Governance`
+
+### Verification debts noted but not corrected this round
+
+- `[[Applied-Example-Microelectronics-Tutor-Demo]]` staleness flagged on 2026-05-31 is still open; today is 2026-06-12.
+- `[[Limitation-Prompt-Injection-Residual]]` permission-model claims still not audited against `.claude/settings.json.template`.
+- `[[Governance]]` mention of `chrissweet/llm-wiki-tutor-template` still not verified.
+
 ## See also
 
 - [[Implementation-Status]]: current real vs aspirational classification

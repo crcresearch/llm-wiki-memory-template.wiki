@@ -47,4 +47,6 @@ Each overlay has its own `wiki/agents/<overlay>/setup.sh` that wires its surface
 - [Discipline-Gates](Discipline-Gates)
 - [PostToolUse-Hook](PostToolUse-Hook)
 - [Limitation-Untested-Overlays](Limitation-Untested-Overlays)
+- [Lesson-Validation-Methodology](Lesson-Validation-Methodology): the structural + behavioral discipline that validates each overlay
+- [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): the slash-command vs skill parallel-form that overlays inherit
 - [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-05-31 restructure separating minimal mode from true overlays

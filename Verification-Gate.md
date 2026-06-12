@@ -47,3 +47,4 @@ The current template does not invoke the verification gate from `/wiki-lint`; th
 - [Discipline-Gates](Discipline-Gates)
 - [PostToolUse-Hook](PostToolUse-Hook)
 - [Log-Entry-Attribution](Log-Entry-Attribution)
+- [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): the gate's source-tagging expectation makes content provenance visible

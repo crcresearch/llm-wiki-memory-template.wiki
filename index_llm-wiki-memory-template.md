@@ -21,7 +21,7 @@ Catalog of all wiki pages, organized by category.
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter): frontmatter conventions, edges as interface operations
 
 ## Mechanisms
-- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (designed, not yet implemented): Fuseki + SPARQL over wiki frontmatter
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (PR #14): rdflib + pyshacl in-process; SPARQL over wiki frontmatter, optional Fuseki
 - [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
 - [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
 - [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder

@@ -34,3 +34,4 @@ The file `wiki/agents/discipline-gates.md` is overlay-independent. Every agent's
 - [Verification-Gate](Verification-Gate)
 - [Three-Operations](Three-Operations)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): complementary content-discipline mechanism at the wiki layer

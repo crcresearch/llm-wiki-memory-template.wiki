@@ -37,3 +37,5 @@ If you are about to commit a change to a template asset, ask: does this content 
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Sync-Flow](Sync-Flow)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Governance](Governance): same footgun escalated to the variant tier
+- [Agent-Overlays](Agent-Overlays): the per-overlay parallel-form (slash command vs skill) where this lesson originated

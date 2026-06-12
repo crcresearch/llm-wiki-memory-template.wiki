@@ -58,7 +58,7 @@ tags: [topic-a, topic-b]
 - Use `type: untyped` rather than skipping frontmatter entirely
 - Cross-references in frontmatter use `[[Page-Name]]` wikilink format for Obsidian compatibility
 - Cross-references in body text use `[Display](Page-Name)` format for GitHub wiki compatibility
-- The frontmatter is designed to feed a knowledge graph pipeline for SPARQL queries; see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (not yet implemented; the frontmatter conventions are in force regardless, so the data is already in shape for the pipeline when it lands)
+- The frontmatter feeds a knowledge graph pipeline for SPARQL queries; see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (`scripts/kg/`, shipped in PR #14)
 
 ## Naming Convention
 
@@ -106,7 +106,7 @@ A typed edge is not a label that says "these two things are related." It is an *
 
 Practical implications:
 
-- Different edge types license different retrievals. The KG pipeline (`scripts/kg/`) is the eventual consumer of these typed edges to build a SPARQL-queryable graph; the typing is what makes structural queries useful. The pipeline itself is not yet implemented: see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) and [Implementation-Status](Implementation-Status).
+- Different edge types license different retrievals. The KG pipeline (`scripts/kg/`, rdflib + pyshacl in-process) consumes these typed edges to build a SPARQL-queryable graph; the typing is what makes structural queries useful. See [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline).
 - Edge types have domain and range. `extends:` points at a concept or theory; `source:` points at an external resource. Violating the domain/range breaks the operation.
 - Populate edge fields with the most specific type you can justify. Treat `related:` as a fallback. Over time, `related:` uses should become rarer as the edge vocabulary fits the work.
 
@@ -114,7 +114,7 @@ Practical implications:
 
 Two distinct retrieval shapes, each suited to a different question:
 
-- **Topology questions**: *what connects to what*. Multi-hop relationships, concept chains, parent/child rollups, hub detection ("which pages cite this finding?"). The intended path is the SPARQL endpoint that `scripts/kg/build-graph.sh` would expose; that pipeline is not yet implemented (see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)), so today fall back to `grep` across frontmatter.
+- **Topology questions**: *what connects to what*. Multi-hop relationships, concept chains, parent/child rollups, hub detection ("which pages cite this finding?"). Build the graph with `scripts/kg/build-graph.sh` and query the produced JSON-LD or Turtle; see [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline). For multi-client query, an optional Fuseki SPARQL endpoint is supported but not the default.
 - **Content questions**: *what does this page actually say*. Definitions, prose claims, specific numbers, source quotations. Use a direct file read or grep.
 
 The right pattern: use the KG to discover *where* to look (which pages connect to the topic), then file tools to read *what* the chosen pages say. Reserve grep for non-wiki code or for content searches that span many files.

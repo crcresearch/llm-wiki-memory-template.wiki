@@ -42,7 +42,9 @@ A file that exists in the template but is missing from `ALWAYS_FILES` is silentl
 
 ## See also
 
+- [Wiki-LLM-Pattern](Wiki-LLM-Pattern): the underlying pattern this two-layer model serves
 - [Agent-Overlays](Agent-Overlays)
 - [Sync-Flow](Sync-Flow)
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Governance](Governance): the three-tier extension once variant templates appear

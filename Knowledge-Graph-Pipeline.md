@@ -1,23 +1,24 @@
 ---
 type: concept
 up: "[[Wiki-LLM-Pattern]]"
-status: aspirational
-tags: [kg, sparql, retrieval, not-yet-implemented]
+status: implemented
+tags: [kg, sparql, retrieval]
 ---
 
 # Knowledge Graph Pipeline
 
-> **NOT YET IMPLEMENTED.** This page describes a design sketch. `scripts/kg/build-graph.sh` does not exist in the template repo on `main` as of 2026-05-31. The page is preserved as a design target so the schema work that anticipates it (typed edges, frontmatter conventions) stays motivated. See [[Implementation-Status]] for the current real vs aspirational classification, and [[Wiki-Corrections-Log]] for the correction that flagged this.
-
-The frontmatter and body cross-references in the wiki are designed to feed an optional knowledge-graph pipeline that would expose the wiki as a SPARQL-queryable graph.
+The frontmatter and body cross-references in the wiki feed an optional knowledge-graph pipeline that exposes the wiki as a SPARQL-queryable graph. Shipped in [PR #14](https://github.com/crcresearch/llm-wiki-memory-template/pull/14) as `scripts/kg/`. See [[Implementation-Status]] for the broader real-vs-aspirational classification and [[Wiki-Corrections-Log]] for the 2026-06-12 entry recording the transition of this page from aspirational to implemented.
 
 ## What it does
 
-`scripts/kg/build-graph.sh` walks the wiki, extracts frontmatter and body links, converts them to RDF triples, and loads them into a local Fuseki endpoint at `http://localhost:3030/wiki/sparql`.
+`scripts/kg/build-graph.sh` walks the wiki, extracts frontmatter and body links, and produces a typed-edge graph as both JSON-LD and Turtle, plus a SHACL conformance report. The pipeline runs in-process Python using **rdflib + pyshacl**: no Java, no Fuseki, no subprocess.
 
-- Frontmatter typed edges (`extends:`, `supports:`, `criticizes:`, `source:`, `up:`, `related:`) become typed predicates.
-- Body cross-references (`[text](Page-Name)`) become `mentions` edges.
-- Pages without frontmatter are included as `untyped` nodes; no data is lost.
+- Frontmatter typed edges (`extends:`, `supports:`, `criticizes:`, `source:`, `up:`, `related:`) become typed predicates resolving under the LA3D ontology (`https://la3d.github.io/llm-wiki-colab/ontology#`).
+- Body cross-references (`[text](Page-Name)`) become `mentions` edges, weighted via RDF-star.
+- Materialisation (inverse edges, area inheritance, hub flagging) runs as SPARQL CONSTRUCT queries against the loaded graph.
+- SHACL validation produces `validation-report.ttl`.
+
+Outputs land in `scripts/kg/build/` (gitignored): `graph.jsonld`, `graph.ttl`, `graph-weights.ttl`, `graph-full.ttl`, `validation-report.ttl`.
 
 The typing comes from [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter); the operations come from [Three-Operations](Three-Operations).
 
@@ -35,11 +36,15 @@ The right pattern: use the KG to discover *where* to look, then use file tools t
 
 ## Rebuilding
 
-Run `./scripts/kg/build-graph.sh` after each ingest, or periodically. The script is idempotent.
+Run `./scripts/kg/build-graph.sh` after each ingest, or periodically. The script is idempotent. Flags: `--wiki=PATH` for a custom wiki location, `--refresh-spec` to re-fetch the LA3D ontology/SHACL spec (cached in `.cache/`), `--stats` for extractor coverage, `--help` for the full list.
 
-## Optional in derived projects
+## SPARQL endpoint (optional)
 
-The KG pipeline is shipped under `scripts/kg/`. Derived projects that do not want it can delete the directory. `instantiate.sh` strips the corresponding subsection from CLAUDE.md when `scripts/kg/` is absent, so the generated documentation stays consistent.
+The default mode is **in-process**: queries run against the loaded graph object directly. No server, no HTTP. For multi-client query, agent-write via SPARQL UPDATE, federated queries, or web dashboards, Apache Jena Fuseki can host the produced `graph-full.ttl` and rdflib talks to it via `SPARQLStore`. This is opt-in. The future agent-memory feature is expected to depend on the Fuseki path because cross-session writes need SPARQL UPDATE and an HTTP surface.
+
+## Distribution to derived projects
+
+`scripts/kg/` is **not yet listed in `ALWAYS_FILES`** in either sync script (see [Sync-Flow](Sync-Flow)). The pipeline exists in the template repo and is exercised by the test harness, but derived projects do not automatically receive it on `update-from-template.sh`. The likely path is shipping it as an opt-in feature under `features/` (see the in-progress feature-flag framework, [RFC #13](https://github.com/crcresearch/llm-wiki-memory-template/issues/13)) rather than promoting to `ALWAYS_FILES`.
 
 ## Why typed edges matter here
 
@@ -51,3 +56,5 @@ Without the typed-edge contracts, the KG collapses to a directed graph of `menti
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
 - [Three-Operations](Three-Operations)
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
+- [Sync-Flow](Sync-Flow): why `scripts/kg/` does not yet propagate to derived projects
+- [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-06-12 transition from aspirational to implemented
