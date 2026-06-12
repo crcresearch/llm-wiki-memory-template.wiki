@@ -75,6 +75,21 @@ Continued lint after the user requested a content review of [[Lessons-Learned-Fr
 - [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
 - [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
 
+## 2026-06-12 (third pass, same day — Home sync)
+
+Lint pass after [[Analysis-of-model_fusion-Recommendations]] was filed and PR #32 (Home category-nav convention) was opened. Two drifts found on [[Home_llm-wiki-memory-template]]: the morning's KG-aspirational → implemented correction missed Home (line 29 still said "designed, not yet implemented"), and the two model_fusion pages filed today were added to the Index Applied-examples section but not to Home. Both fixed in one commit. Dogfoods PR #32's category-level rule: pages significant enough to be a representative link for their category get a Home entry.
+
+- by: Chris Sweet via claude-code
+
+- **[[Home_llm-wiki-memory-template]]** line 29: KG-Pipeline parenthetical updated from "(designed, not yet implemented): `scripts/kg/`, Fuseki, SPARQL over wiki frontmatter" to "(PR #14): `scripts/kg/`, rdflib + pyshacl in-process; SPARQL over wiki frontmatter, optional Fuseki" — matches the same line in `index_llm-wiki-memory-template.md` after the morning's correction.
+- **[[Home_llm-wiki-memory-template]]** Applied examples section: added entries for [[Lessons-Learned-From-model_fusion]] and [[Analysis-of-model_fusion-Recommendations]] with one-line descriptions matching the Index entries' framing. Both were already in Index (the morning's two ingests); Home was missed.
+
+### Verification debts still open
+
+- [[Applied-Example-Microelectronics-Tutor-Demo]] staleness (flagged 2026-05-31, still open).
+- [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
+- [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
+
 ## See also
 
 - [[Implementation-Status]]: current real vs aspirational classification

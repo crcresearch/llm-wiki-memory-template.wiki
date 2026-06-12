@@ -26,7 +26,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 
 ## Mechanisms
 
-- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (designed, not yet implemented): `scripts/kg/`, Fuseki, SPARQL over wiki frontmatter
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) (PR #14): `scripts/kg/`, rdflib + pyshacl in-process; SPARQL over wiki frontmatter, optional Fuseki
 - [Verification-Gate](Verification-Gate): four-criteria pre-commit gate (PR #1)
 - [Discipline-Gates](Discipline-Gates): universal rationalizations always wrong (PR #1)
 - [PostToolUse-Hook](PostToolUse-Hook): advisory write-time reminder
@@ -50,6 +50,8 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 ## Applied examples
 
 - [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as an undergraduate tutor
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): field report from a long Claude Code session in `PaperAnalyticalDeviceND/model_fusion`; surfaces 12 implementation gaps against current template HEAD (0 addressed, 3 partial, 9 missing); recursive-bootstrap finding RESOLVED in PR #25
+- [Analysis-of-model_fusion-Recommendations](Analysis-of-model_fusion-Recommendations): assessment of those 12 recommendations; endorses #1, #4, #8, #9(b) as the high-value cluster (now shipping as PRs #28–#31), pushes back on #2, #6, #10, #11
 
 ## Governance and meta
 
