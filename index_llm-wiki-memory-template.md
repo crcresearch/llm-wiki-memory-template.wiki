@@ -42,6 +42,7 @@ Catalog of all wiki pages, organized by category.
 
 ## Applied examples
 - [Applied-Example-Microelectronics-Tutor-Demo](Applied-Example-Microelectronics-Tutor-Demo): wiki-llm as undergraduate tutor
+- [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): field report from a long Claude Code session in `PaperAnalyticalDeviceND/model_fusion` (NIR + PAD pharma analytics, 43 wiki pages, ~5 months of curation). Surfaces 12 implementation gaps verified against current template HEAD: 0 fully addressed, 2 partial, 10 still missing. Includes the recursive-bootstrap problem (a fresh template clone has no llm-wiki context) and a proposed dev-bootstrap fix
 
 ## Governance and meta
 - [Implementation-Status](Implementation-Status): current real vs aspirational classification for every wiki page
