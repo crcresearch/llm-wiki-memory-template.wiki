@@ -40,6 +40,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files is a footgun
 - [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters): prompt-type hooks cannot be advisory
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing protocol
+- [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline): four universal rationalizations when AI agents draft PRs against this template (single-writer default, scope creep, speculative PR numbers, state-locking test assertions)
 
 ## Open limitations
 
