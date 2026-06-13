@@ -34,6 +34,7 @@ Catalog of all wiki pages, organized by category.
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files
 - [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters): prompt-type hooks cannot be advisory
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing
+- [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline): four universal rationalizations for AI agents contributing PRs to the template itself (single-writer default, scope creep, speculative PR numbers, state-locking test assertions). Sister page to Discipline-Gates at the contribution layer
 
 ## Open limitations
 - [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): dominant residual risk

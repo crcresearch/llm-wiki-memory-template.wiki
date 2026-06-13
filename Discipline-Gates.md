@@ -35,3 +35,4 @@ The file `wiki/agents/discipline-gates.md` is overlay-independent. Every agent's
 - [Three-Operations](Three-Operations)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
 - [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): complementary content-discipline mechanism at the wiki layer
+- [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline): the parallel set of universal rationalizations for AI agents contributing PRs to the template itself (scope creep, speculative PR numbers, state-locking test assertions, single-writer default)
