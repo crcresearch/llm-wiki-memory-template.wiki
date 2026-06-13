@@ -5,9 +5,9 @@ criticizes: "[[Typed-Edges-and-Frontmatter]]"
 tags: [limitation, edges, schema]
 ---
 
-# Limitation: Inverse Edges Not Declared
+# Limitation: Inverse Edges Not Declared (Partially Closed)
 
-The SCHEMA defines typed edges (`extends:`, `supports:`, `criticizes:`, etc.) but does not declare their inverses. As a result, when the agent adds a back-reference, it tends to degrade specific edge types to the fallback `related:`. Filed as GitHub issue #3 against the template repository, surfaced by behavioral testing during PR #4.
+The SCHEMA originally defined typed edges (`extends:`, `supports:`, `criticizes:`, etc.) but did not declare their inverses. Filed as GitHub issue #3, surfaced by behavioral testing during PR #4. **In-repo half closed 2026-06-12 via PR #31** (SCHEMA Edges-as-Interface-Operations table now has an Inverse column; `Edge-Types.md.template` declares the previously-missing `extendedBy`; `verification-gate.md` realigned to the "KG materialises inverses, agents do not author them" stance). The remaining halves are upstream SHACL spec changes (so the KG materialisation pass actually emits the inverse triples) and an optional PostToolUse write-time check.
 
 ## The problem in one example
 
@@ -15,29 +15,36 @@ Page A declares `supports: "[[Page-B]]"`. The agent then visits Page B to add a 
 
 Over time, `related:` accretes in the wild, and the typed-edge ontology weakens.
 
-## What the fix would look like
+## What PR #31 shipped (in-repo half)
 
-The SCHEMA's "Edges as Interface Operations" section would grow a small inverses table:
+The SCHEMA's "Edges as Interface Operations" section now has an Inverse column with the camelCase names that the KG materialisation expects (chosen for compatibility with `Edge-Types.md.template`'s vocabulary from PR #16):
 
-| Forward | Inverse |
-|---|---|
-| `extends:` | `extended-by:` |
-| `supports:` | `supported-by:` |
-| `criticizes:` | `criticized-by:` |
-| `source:` | (no inverse; sources are external) |
-| `up:` | (no inverse; children are implicit) |
+| Forward | Inverse | Note |
+|---|---|---|
+| `extends:` | `extendedBy` | shipped in PR #31's `Edge-Types.md.template` edit (it was the only forward predicate missing an explicit inverse line in PR #16) |
+| `supports:` | `supportedBy` | already in PR #16 |
+| `criticizes:` | `criticizedBy` | already in PR #16 |
+| `source:` | (none — external) | sources are external resources, no graph-internal inverse |
+| `up:` | (none — implicit) | children are implicit |
+| `related:` | (none — symmetric) | fallback edge; symmetric by convention |
 
-And the operation contracts would say: "when adding a back-reference, use the declared inverse, not `related:`."
+The operation contract aligned with PR #16's KG-materialises stance: **agents do not write `extendedBy:`, `supportedBy:`, etc. in source documents.** The KG build pipeline (`scripts/kg/`) emits the inverse triples automatically from each forward assertion. When a back-reference would help a reader navigate, add it at the body level (typically in the target page's See also section), not as a frontmatter inverse. `verification-gate.md`'s reciprocal-edge criterion was rewritten to make this explicit.
 
-The [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline) needs to know about the inverse pairs too, so a query for "what supports X" returns the same set whether the data was filed forward or inverted. SPARQL supports this natively via `owl:inverseOf` declarations on the predicates; the KG pipeline (`scripts/kg/`) already materialises inverses via SPARQL CONSTRUCT during the build, but only for the inverse pairs the SHACL spec declares. Adding the inverses listed above to the spec would close the loop for both the wiki convention and the KG.
+This refines the original snake-case proposal (`extended-by:`, `supported-by:`) that this page carried before 2026-06-12. The camelCase form is what shipped and what the KG vocabulary at `Edge-Types.md.template` uses.
 
-## Why it has not been fixed yet
+## What remains (upstream half + write-time enforcement)
 
-Priscila explicitly flagged this as a separate concern when surfacing it: it is unrelated to the attribution work in PR #4, and a clean fix wants its own PR plus structural/behavioral tests against fresh projects. It is filed and waiting.
+The KG materialisation pass produces the inverse triples only for pairs the SHACL spec at `https://la3d.github.io/llm-wiki-colab/` declares as `owl:inverseOf`. The spec is upstream of this template and currently does not declare `extendedBy`/`supportedBy`/`criticizedBy` as inverses. Until an upstream PR adds them, the in-repo vocabulary is present but the KG queries cannot traverse a typed edge in both directions transparently. Was [[Analysis-of-model_fusion-Recommendations]] rec #9(b)(ii); deferred there pending the in-repo half landing (now done).
+
+A PostToolUse write-time check that the agent has not asserted an inverse predicate in a source document is also still pending. Currently the discipline is prose-only via `verification-gate.md`. Was [[Analysis-of-model_fusion-Recommendations]] rec #9(b)(iii); deferred until the SHACL spec change lands.
+
+## History
+
+Priscila explicitly flagged this as a separate concern when surfacing it during PR #4: it was unrelated to the attribution work in PR #4, and a clean fix wanted its own PR plus structural/behavioral tests against fresh projects. The fix landed in two parts: PR #16 (2026-05-29 approx; `Edge-Types.md.template` with most of the inverse names) and PR #31 (2026-06-12; SCHEMA wiring + verification-gate alignment + the missing `extendedBy`).
 
 ## Status
 
-Open issue #3 against `crcresearch/llm-wiki-memory-template`. Not yet implemented.
+Issue #3 partially closed by PR #31. **In-repo half: implemented.** **Upstream SHACL half: still pending.** **Write-time enforcement: still pending, possibly unnecessary depending on KG materialisation behaviour.**
 
 ## See also
 

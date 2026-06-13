@@ -108,6 +108,22 @@ User provided empirical data showing the `web_forager` derived project has 3-4 h
 - [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
 - [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
 
+## 2026-06-13 — Cluster landed + PR6 open: reconcile classifications
+
+The five model_fusion-cluster PRs (#28-#32) and the Home category-nav PR all merged to `crcresearch/llm-wiki-memory-template` `main` on 2026-06-12. PR6 (#33, wiki-write-protocol rename) opened 2026-06-13 with CI green. [[Implementation-Status]] still classified all of the cluster work and the wiring rename in their pre-merge buckets. Reconciled today.
+
+- by: Chris Sweet via claude-code
+
+- **[[Implementation-Status]]**: five new rows added to the **Implemented** table for PRs #28-#32 (Memory boundary, analysis+decision page types, SessionStart auto-load, inverse-edge vocabulary, Home category-nav). Each row names the specific files that changed and the [[Analysis-of-model_fusion-Recommendations]] recommendation it closes. The previously single **Aspirational** row for [[Multi-Agent-Write-Protocol]] split into three: production wiring (PR7, planned), inverse-edge upstream SHACL spec (deferred), inverse-edge PostToolUse write-time check (deferred). New **In review** row for PR #33 (PR6 rename).
+- **[[Multi-Agent-Write-Protocol]]** banner: appended a 2026-06-13 update line referencing PR #33 and the PR6/PR7 housekeeping-then-wiring split.
+- **[[Limitation-Inverse-Edges-Missing]]**: substantively rewritten. Title now reads "(Partially Closed)". The proposed-fix section replaced with what PR #31 actually shipped: the camelCase inverse names (`extendedBy`, `supportedBy`, `criticizedBy`) that match `Edge-Types.md.template`, with the KG-materialises-not-authored stance made explicit. The earlier snake-case proposal (`extended-by:` etc.) was outdated. New "What remains" section names the upstream SHACL gap and the optional PostToolUse check. Status: in-repo half closed, upstream + write-time pending.
+
+### Verification debts still open
+
+- [[Applied-Example-Microelectronics-Tutor-Demo]] staleness (flagged 2026-05-31, still open).
+- [[Limitation-Prompt-Injection-Residual]] permission-model claims still not audited.
+- [[Governance]] citation of `chrissweet/llm-wiki-tutor-template` still not verified.
+
 ## See also
 
 - [[Implementation-Status]]: current real vs aspirational classification
