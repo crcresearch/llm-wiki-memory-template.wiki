@@ -124,7 +124,7 @@ Chronological record of wiki activity.
 - Second `type: analysis` page filed (after Analysis-of-model_fusion-Recommendations); both acknowledge the SCHEMA violation PR #29 will close.
 - Cross-references: Multi-Agent-Write-Protocol gains See-also entry to this page; Analysis-of-model_fusion-Recommendations and Lesson-Validation-Methodology gain back-refs as sister/related pages.
 - Index updated under Applied examples (immediately after Analysis-of-model_fusion-Recommendations). Home updated per PR #32's category-level rule: the page is significant enough to merit a Home representative-link slot.
-- Memory side: saved [[project-web-forager-wiki-multi-writer]] and [[feedback-wiki-write-default-multi-writer]] to personal memory so future sessions default to "multi-writer matters now" for any llm-wiki-template-derived wiki.
+- Memory side: saved `project-web-forager-wiki-multi-writer` and `feedback-wiki-write-default-multi-writer` to personal Claude memory (per-user, not wiki pages) so future sessions default to "multi-writer matters now" for any llm-wiki-template-derived wiki.
 - Follow-up: PR6 (deferred to a separate planning round) will wire `agent_session_start` and `wiki_push` into the agent overlay's actual write path, rename the proto directory, and add the pre-push hook.
 - Verification gate: index updated, log entry being appended (this one), Wiki-Corrections-Log entry added, bidirectional links in place, frontmatter present (type: analysis acknowledged as PR #29 dogfood).
 
@@ -147,3 +147,10 @@ Chronological record of wiki activity.
 - Index updated under Lessons learned (immediately after Lesson-Validation-Methodology).
 - After this lands, the four corresponding entries in personal Claude memory (`feedback_wiki_write_default_multi_writer.md`, `feedback_pr_scope_stays_in_discussed_bounds.md`, `feedback_dont_hardcode_speculative_pr_numbers.md`, `feedback_test_assertions_test_behavior_not_state.md`) can be deleted — the lessons now live where they survive a clean pull.
 - Verification gate: index updated, log entry being appended (this one), bidirectional links in place (Discipline-Gates ↔ Lesson-Template-Contribution-Discipline), frontmatter present.
+
+## [2026-06-13] lint | Fix dead wikilinks to personal-memory paths + sync Home with new Lesson page
+- by: Chris Sweet via claude-code
+- Two findings from a routine lint after the Lesson-Template-Contribution-Discipline ingest. Health otherwise clean: no orphans, no other dead links, no missing frontmatter, no index gaps.
+- **Dead wikilinks (log file)**: yesterday's log entry for the model_fusion analysis ingest used `[[project-web-forager-wiki-multi-writer]]` and `[[feedback-wiki-write-default-multi-writer]]` syntax to reference personal Claude memory file names. They are not wiki pages; the wikilink syntax was an error that tripped the lint pass. Replaced with backticked plain text plus an explanatory note that these are per-user personal memory, not wiki pages.
+- **Home missing the new Lesson page**: [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline) was filed earlier today and added to Index but not to Home. Per PR #32's category-level rule, a new Lesson page joining an existing category (3 prior Lesson-* pages) warrants a Home representative-link slot. Added under Lessons learned, fourth entry.
+- Verification gate: index unchanged (the new page was already added in the prior ingest), log entry being appended (this one), bidirectional links unchanged, frontmatter unchanged.
