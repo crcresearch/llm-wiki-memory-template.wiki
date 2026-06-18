@@ -35,6 +35,7 @@ Catalog of all wiki pages, organized by category.
 - [Lesson-Hook-Type-Matters](Lesson-Hook-Type-Matters): prompt-type hooks cannot be advisory
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing
 - [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline): four universal rationalizations for AI agents contributing PRs to the template itself (single-writer default, scope creep, speculative PR numbers, state-locking test assertions). Sister page to Discipline-Gates at the contribution layer
+- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): leading-slash `.gitignore` entries anchor to whatever repo they end up in; shipping a template-local block through `ALWAYS_FILES` silently shadowed derived projects' real `CLAUDE.md` and `.claude/` paths (2026-06-18 bug report against template HEAD `80e2ee6`, fix in PR #39)
 
 ## Open limitations
 - [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): dominant residual risk

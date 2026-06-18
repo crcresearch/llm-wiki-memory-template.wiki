@@ -84,6 +84,7 @@ Adding a new template file requires adding its path to the appropriate array in 
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Agent-Overlays](Agent-Overlays)
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift)
+- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): scope-sensitive content (leading-slash `.gitignore` entries) shipped through `ALWAYS_FILES` matched the wrong root in derived repos
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): the `scripts/kg/` payload that is not yet in `ALWAYS_FILES`
 - [Governance](Governance): the three-tier model that frames where new template assets get placed
 - [Implementation-Status](Implementation-Status): current real-vs-aspirational classification

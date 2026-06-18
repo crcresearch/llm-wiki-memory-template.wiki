@@ -69,3 +69,4 @@ This is the same family as the [Discipline-Gates](Discipline-Gates) "Universal R
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology) — the structural + behavioural test discipline that frames how to think about what test assertions are for
 - [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern) — the empirical record for lesson #1
 - [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) — what lesson #1's default assumption implies for the protocol's classification
+- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation) — a related sync-time footgun surfaced by an external bug report rather than an internal review

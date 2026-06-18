@@ -37,6 +37,7 @@ If you are about to commit a change to a template asset, ask: does this content 
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Sync-Flow](Sync-Flow)
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology)
+- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): sister footgun — same *file* in two scopes (not same *content* in two files)
 - [Governance](Governance): same footgun escalated to the variant tier
 - [Agent-Overlays](Agent-Overlays): the per-overlay parallel-form (slash command vs skill) where this lesson originated
 - [Lessons-Learned-From-model_fusion](Lessons-Learned-From-model_fusion): drift caveats invoked for the page-type and SCHEMA recommendations in the field report
