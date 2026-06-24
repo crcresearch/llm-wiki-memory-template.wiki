@@ -29,6 +29,7 @@ Catalog of all wiki pages, organized by category.
 - [Sync-Flow](Sync-Flow): `ALWAYS_FILES` contract for template updates
 - [Test-Harness](Test-Harness) (in review, PR #10): bash test harness + GitHub Actions workflow for structural validation
 - [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) (aspirational): collision-free multi-agent writes via OCC with semantic retry
+- [Adopt-Existing-Repo-Design](Adopt-Existing-Repo-Design) (in design, issue #6): inverted-authority adoption path for existing repos, ADD allowlist + host-owned TOUCH grants computed at runtime
 
 ## Lessons learned
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): same content in two files
