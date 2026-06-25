@@ -54,3 +54,4 @@ If A links to B, B should link back to A, either with the same edge type or with
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)
 - [Three-Operations](Three-Operations)
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
+- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): how OKF v0.1's untyped-edge stance compares with our typed edges

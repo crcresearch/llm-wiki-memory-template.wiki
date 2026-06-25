@@ -55,6 +55,7 @@ Without the typed-edge contracts, the KG collapses to a directed graph of `menti
 - [Wiki-LLM-Pattern](Wiki-LLM-Pattern)
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
 - [Three-Operations](Three-Operations)
+- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): query semantics OKF v0.1 deliberately omits and our KG fills
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
 - [Sync-Flow](Sync-Flow): why `scripts/kg/` does not yet propagate to derived projects
 - [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-06-12 transition from aspirational to implemented

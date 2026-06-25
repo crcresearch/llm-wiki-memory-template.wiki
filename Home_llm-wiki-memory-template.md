@@ -56,6 +56,8 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 - [Analysis-of-model_fusion-Recommendations](Analysis-of-model_fusion-Recommendations): assessment of those 12 recommendations; endorses #1, #4, #8, #9(b) as the high-value cluster (now shipping as PRs #28–#31), pushes back on #2, #6, #10, #11
 - [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern): production collision in `web_forager` (2026-06-12) reclassifies the [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) prototype from "aspirational" to "empirically needed, wiring is the gap"
 
+- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): working analysis of aligning with Google's Open Knowledge Format v0.1, plus empirical GitHub Wiki link-rendering test results
+
 ## Governance and meta
 
 - [Implementation-Status](Implementation-Status): current real vs aspirational classification for every wiki page

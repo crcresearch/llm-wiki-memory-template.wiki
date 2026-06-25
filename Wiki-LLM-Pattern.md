@@ -39,4 +39,5 @@ Inspired by the [llm-wiki pattern](https://github.com/tobi/llm-wiki) in the Karp
 - [Three-Operations](Three-Operations)
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
+- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): Google's Open Knowledge Format v0.1 as a formalised, minimal cousin of this pattern
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)
