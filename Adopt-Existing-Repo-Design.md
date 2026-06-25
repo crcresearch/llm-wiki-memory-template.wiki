@@ -172,16 +172,24 @@ The composite threshold is **2 of 3**. One signal is too weak (any of the three 
 
 `--force` is the escape hatch when the host owner really means a re-apply (rare; mostly for testing the apply path on a fixture that pre-stages signals). The advisory abort is the default, and the dry-run report surfaces the signal count and which signals matched so the maintainer can audit before deciding.
 
-Empirical classifications observed during dry-run testing (2026-06-25):
+Empirical classifications observed during dry-run testing on 2026-06-25 (all numbers from real script output, not projection):
 
-| Repo | Signals | Outcome |
-|---|---|---|
-| FUNSD (virgin) | 0/3 | proceed with apply |
-| team-ai-Engineering (derived, drifted) | 3/3 | advisory abort, route to update |
-| markov_embeddings_and_rag (prototype, parallel evolution) | 2/3 | advisory abort, route to update |
-| `pad-analytics-workshop`, `pad-ml-pipeline`, `tai_ner` (virgin) | 0/3 | proceed with apply |
+| Repo | Signals | Outcome | Notes |
+|---|---|---|---|
+| `crcresearch/FUNSD` (fresh clone) | 0/3 | proceed with apply | virgin, 21 ADDs |
+| `pad-analytics-workshop` | 0/3 | proceed with apply | virgin |
+| `pad-ml-pipeline` | 0/3 | proceed with apply | virgin |
+| `tai_ner` | 0/3 | proceed with apply | virgin |
+| `CSE-60868` | 0/3 | proceed with apply | virgin |
+| `team-ai-Engineering` | 3/3 | advisory abort, route to update | derived, drifted |
+| `p28-behavioral-test` | 3/3 | advisory abort, route to update | derived |
+| `llm-wiki-branch-test` | 3/3 | advisory abort, route to update | derived, 7 host-modified REFUSEs |
+| `markov_embeddings_and_rag` | 2/3 | advisory abort, route to update | prototype, parallel evolution |
+| `llm-wiki-memory-template` (self) | n/a | rejected with "target is the template itself" | self-target guard |
 
-All four "already adopted" classifications are correct: re-running adopt against any of them would have invoked a drifted overlay. The classifier protects them.
+All five "already adopted" classifications are correct: re-running adopt against any of them would have invoked a drifted overlay. The classifier protects them. The self-target guard catches the obvious "adopt the template into itself" mistake before the classifier runs.
+
+End-to-end `--apply` was exercised on two virgins, not just dry-run: a Linux scratch clone of `pad-analytics-workshop` (RC=0, 21 ADDs, manifest written, CLAUDE.md seeded with sentinels) and a macOS bash 3.2.57 scratch host with the `.claude/settings.json: merge` grant pattern that surfaced the bash 3.2 hazard (RC=0 post-fix, GRANT WARNINGS emitted, manifest written, `.claude/` not silently created). The advisory-abort path and the apply path are both covered against real shells, not just CI sandbox.
 
 ## Reusable vs new
 
