@@ -9,7 +9,8 @@ related:
   - "[[Sync-Flow]]"
   - "[[Knowledge-Graph-Pipeline]]"
   - "[[Lesson-Parallel-File-Drift]]"
-tags: [analysis, okf, interoperability, conventions, github-wiki, obsidian]
+  - "[[Adopt-Existing-Repo-Design]]"
+tags: [analysis, okf, interoperability, conventions, github-wiki, obsidian, adopt-sh]
 ---
 
 # OKF Alignment Ideas
@@ -84,6 +85,30 @@ Three options:
 
 Recommendation: **B is the best fit for what we already do** (GitHub Wiki + Obsidian as the dual rendering targets) and gets us 80% of OKF compatibility almost for free, since `[[Page-Name]]` is one of the two link forms OKF examples show informally even though the spec recommends `[name](/path/file.md)`. If hard OKF conformance for external exchange becomes a real requirement later, layer C on top.
 
+### Vector 4: Import direction (adopt.sh + OKF bundles)
+
+Added 2026-06-25 after Priscila flagged that her in-progress `scripts/adopt.sh` (design at [Adopt-Existing-Repo-Design](Adopt-Existing-Repo-Design)) will support adopting OKF memory bundles as the initial wiki content of a repo that takes on the pattern. The first three vectors are about compatibility (us as a producer that other tools read) and export. This vector is the opposite: an external OKF bundle authored elsewhere becomes the seed of our wiki on adoption day.
+
+Why this changes the weight on earlier vectors:
+
+- **Vector 2 (reserved filenames) becomes load-bearing rather than cosmetic.** An OKF bundle arrives with `index.md` and `log.md` at canonical paths. If we keep namespacing, every adoption pays a translation cost (rename, rewrite cross-links, update concept IDs); if we have already moved to OKF reserved filenames, the bundle slots in unchanged.
+- **Vector 3 (cross-link syntax) loses its remaining alternative.** OKF bundles bring `[name](/path/file.md)` body links, which we empirically proved are broken in GitHub Wiki rendering. The only viable normalisation target is `[[Page-Name]]`, since the bare-slug `[Display](Page-Name)` form would still require a translation pass and wouldn't survive Obsidian-vault aggregation as cleanly. Adopting `[[wikilinks]]` as the canonical body-link form makes the import a single mechanical rewrite (`[name](/path/file.md)` → `[[path/file]]` or `[[file]]` once path-disambiguation rules are settled).
+- **Vector 1 (frontmatter superset) earns its keep.** Imported OKF concepts arrive with `type, title, description, resource, tags, timestamp` and nothing else. If our SCHEMA recognises those fields as first-class (rather than treating them as foreign), the import is identity on the frontmatter layer and only the body and cross-links need transformation. The OKF reserved fields become our reserved fields.
+
+What `adopt.sh --seed-from-okf=<bundle-path>` (or whatever interface Priscila lands on) plausibly does:
+
+1. Validate the bundle is OKF-conformant per §9 (every non-reserved `.md` has parseable frontmatter and non-empty `type`).
+2. Copy the bundle tree into `wiki/<repo>.wiki/` after `init-wiki.sh` has created the sub-repo.
+3. Rewrite body cross-links from `[name](/path/file.md)` to `[[path/file]]` (or whichever target form vector 3 lands on). Translation is mechanical and reversible because OKF link syntax is unambiguous.
+4. Optionally augment each concept's frontmatter with our richer edges (`up:`, `extends:`, `supports:` etc.) by inference from cross-links plus a `type: untyped` fallback for concepts whose OKF `type` value does not map to our vocabulary. Inference is opt-in because it is lossy and risks asserting relationships the bundle author did not intend.
+5. Emit a one-time `wiki-corrections-log` entry naming what was rewritten on import, so the provenance of the divergence from the original OKF bundle is auditable.
+
+What this vector does **not** justify:
+
+- **Coupling our wiki's source-of-truth representation to the OKF wire format.** Import is a one-time event; the wiki then evolves under our richer conventions. We are not promising round-trip identity (round-trip would re-trigger the lossy edge-inference step on every cycle).
+- **A standing reverse channel (wiki → OKF as continuous export).** That's still vector 3 option C, still deferred unless external exchange becomes a real ask.
+- **Bypassing the adoption manifest.** The adopt design's `.llm-wiki-adopt-log.md` should record the seed bundle's source, version, and the rewrite policy applied at import. Otherwise a later contributor cannot tell why some pages have richer frontmatter than others.
+
 ### Other deltas worth naming but not necessarily aligning
 
 - **Log direction.** OKF §7 says newest-first; ours is append-only oldest-last with `## [date] verb | subject` headings and required `by:` attribution. Our convention is load-bearing: one-commit-per-entry maps cleanly to `git log`, and append-only gives `git blame` a faithful per-entry record. Don't flip; document the divergence.
@@ -96,8 +121,10 @@ Recommendation: **B is the best fit for what we already do** (GitHub Wiki + Obsi
 Three changes I'd commit to if the user confirms the Obsidian-vault subdirectory migration is OK:
 
 1. **Frontmatter superset.** Add optional `description:`, `resource:`, and `okf_version: "0.1"` (the last only in `index_<repo>.md` or `index.md`). Update SCHEMA's Frontmatter section to name them as OKF v0.1 alignment fields.
-2. **Reserved filenames.** Drop the `_<repo>` namespacing for `log.md`, `index.md`, `Home.md`. Migrate the Obsidian aggregation pattern from "flat vault" to "subdirectory per wiki" in any doc that names it (likely a Cursor/Obsidian setup README and `Adopt-Existing-Repo-Design`).
+2. **Reserved filenames.** Drop the `_<repo>` namespacing for `log.md`, `index.md`, `Home.md`. Migrate the Obsidian aggregation pattern from "flat vault" to "subdirectory per wiki" in any doc that names it (likely a Cursor/Obsidian setup README and [Adopt-Existing-Repo-Design](Adopt-Existing-Repo-Design)).
 3. **Cross-link syntax.** Migrate body links from `[Display](Page-Name)` to `[[Page-Name]]`. Picks up GitHub Wiki existence-checking (currently absent), gets Obsidian-native rendering, gets partial OKF compatibility (Obsidian-style wikilinks are widely understood even outside the strict OKF spec).
+
+Vector 4 strengthens this set: `adopt.sh`'s OKF-bundle path is the strongest single argument for vectors 2 and 3. Without OKF-canonical reserved filenames and `[[wikilink]]` body links, every adoption pays a translation cost that compounds across imports and forecloses round-trip honesty about what was rewritten. With them, adopt-from-OKF is one `cp -R` plus one mechanical link-syntax pass.
 
 Two changes I'd defer:
 
@@ -117,6 +144,9 @@ Three changes I'd not make:
 - Test whether GitHub Wiki tolerates `[[Page-Name|Display Text]]` (the piped Obsidian form). If yes, body links keep human-readable display text without falling back to markdown-link syntax.
 - Inventory cross-links across all pages so the syntax migration (option B in vector 3) is one mechanical pass instead of a drip of edits.
 - Decide where the OKF compatibility statement lives. Candidates: SCHEMA's "Relationship to other formats" subsection (new), llm-wiki.md, or a dedicated `OKF-Compatibility.md`.
+- **Link-syntax translation policy on OKF import.** When `adopt.sh --seed-from-okf` rewrites `[name](/path/file.md)` to `[[…]]`, what is the wikilink target: full path (`[[path/file]]`) or basename only (`[[file]]`)? Full path is safer against name collisions across subdirectories; basename matches Obsidian's default flat-namespace assumption and is what most wiki pages already use. Likely answer: basename when unambiguous, full path on collision. Worth confirming against a real OKF bundle before encoding.
+- **Frontmatter back-fill defaults on OKF import.** OKF concepts arrive with `type, title, description, resource, tags, timestamp` and no typed edges. Should `adopt.sh` infer `up:` from directory structure (parent dir's `index.md` becomes the parent)? Auto-derive `extends:` from cross-link patterns? Or refuse to infer and stamp `type: untyped` for any OKF `type` value not in our vocabulary? Inference is lossy and risks asserting relationships the bundle author did not intend. Conservative default: no inference, just copy through, let the verification gate flag `type: untyped` pages for hand-typing later.
+- **Citation reconciliation on OKF import.** OKF §8 specifies numbered `# Citations` body sections; we use the `source:` frontmatter edge. Options: (a) leave OKF's body section in place and add nothing to frontmatter (lossy in the KG direction), (b) parse the body section and populate `source:` automatically (lossy in the prose direction), (c) preserve both, body section as authored, frontmatter populated. Option (c) is the only one that loses nothing but doubles the surface area of citations.
 
 ## See also
 
@@ -126,3 +156,4 @@ Three changes I'd not make:
 - [Sync-Flow](Sync-Flow): the ALWAYS_FILES contract; if the convention changes, propagation flows through here
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): query semantics OKF deliberately omits
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift): the footgun that kills option C in vector 2
+- [Adopt-Existing-Repo-Design](Adopt-Existing-Repo-Design): the design Priscila is implementing as `scripts/adopt.sh`; the OKF-bundle import path is vector 4 of this analysis
