@@ -181,7 +181,7 @@ Two layers:
 
 **Layer 2, real-repo dry-run.** A public repository that has not yet adopted the pattern, with real history and a real README, exercises adopt in production-like conditions. [crcresearch/FUNSD](https://github.com/crcresearch/FUNSD) (a Python + DVC project for FUNSD datasets) is a candidate: no wiki, no `.claude/`, no `CLAUDE.md`, defaults to `main`, has its own `scripts/` (tests collision avoidance), has its own LICENSE and README (tests REFUSE). A run of `adopt.sh --dry-run` against FUNSD produces a real report we can inspect for surprises before any real apply.
 
-`markov_embeddings_and_rag` is a separate kind of test, a repo that has adopted the pattern *manually*. Comparing what `adopt.sh --dry-run` would propose against what is already there exercises the SKIP path and helps catch divergence between the manual adoption practice and the automated one.
+`markov_embeddings_and_rag` is a third kind of test, but conceptually distinct: it is the *prototype* where this pattern was originally explored. The template was extracted from it and then evolved separately. The two share an idea ancestor, not a sync relationship. Running `adopt.sh --dry-run` against it surfaces *divergence between two parallel evolutions of the same idea* (REFUSE on `wiki/init-wiki.sh` when the template's version absorbed refinements the prototype never received, SKIP on files that happen to be byte-identical). Useful for spotting drift, not a check that the prototype "matches the template", since neither is canonical for the other.
 
 ## Open questions
 
