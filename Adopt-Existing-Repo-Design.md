@@ -60,39 +60,53 @@ The host writing the grants file is the load-bearing trust step: the tool reques
 
 What `adopt.sh` creates if absent. Each line is the path adopt writes; if the path already exists with the same content, the action is SKIP; with different content, REFUSE (host overrode it).
 
+The list is the literal `ADD_ALLOWLIST` array in `scripts/adopt.sh` (21 entries as of `feature/adopt-sh` HEAD `829ba64`):
+
 ```
-PATTERN ROOT
+PATTERN ROOT (4)
   llm-wiki.md
   wiki/init-wiki.sh
   wiki/agents/discipline-gates.md
   wiki/agents/verification-gate.md
 
-SHARED LIBRARY (introduced by the bash-lib refactor)
-  scripts/lib/{common,git,identity,text,report,claude,sys}.sh
+CLAUDE-CODE OVERLAY (5; fixed list, not gated by --agent yet)
+  wiki/agents/claude-code/setup.sh
+  wiki/agents/claude-code/templates/claude-md-snippet.md
+  wiki/agents/claude-code/templates/session-start-hook.sh
+  wiki/agents/claude-code/templates/posttooluse-hook.sh
+  wiki/agents/claude-code/templates/memory-seed.md
 
-UPDATE MACHINERY
+SHARED LIBRARY (8; introduced by the bash-lib refactor)
+  scripts/lib/common.sh
+  scripts/lib/git.sh
+  scripts/lib/identity.sh
+  scripts/lib/text.sh
+  scripts/lib/report.sh
+  scripts/lib/claude.sh
+  scripts/lib/sys.sh
+  scripts/lib/install-feature.sh
+
+UPDATE MACHINERY (2)
   scripts/update-from-template.sh
   scripts/check-template-version.sh
 
-WIKI WRITE PROTOCOL
-  scripts/wiki-write-protocol/
-
-FEATURE FLAGS
+FEATURE-FLAG ENTRY SCRIPTS (2)
   scripts/enable-feature.sh
   scripts/disable-feature.sh
-  scripts/lib/install-feature.sh
-  features/                                    (with --features=<list>)
-
-WIKI SUB-REPO
-  wiki/<repo>.wiki/                            (delegate to init-wiki.sh create-mode)
-
-AGENT OVERLAY (with --agent=claude-code)
-  wiki/agents/claude-code/{setup.sh, templates/}
-  .claude/commands/wiki-{experiment,source,lint}.md
-  .claude/skills/wiki-{experiment,source,lint}/
 ```
 
-`--agent=cursor` errors with "not yet supported"; deferred per the issue body. `--agent=none` skips the overlay block.
+Two side-effects, NOT in the array, happen during Phase 2B:
+
+- `wiki/<repo>.wiki/` is created by `wiki/init-wiki.sh` running in create-mode (Phase 2B step 1), not by an ADD copy.
+- The overlay setup script `wiki/agents/claude-code/setup.sh` runs in Phase 2B step 2 and may write into the host's `CLAUDE.md` (per the managed-block grant) and `.claude/settings.json` (per the merge grant). These writes are governed by the host's grants file, not by the ADD allowlist.
+
+Deferred surface (named explicitly because the original design sketch listed them, but they are **not** in the current `ADD_ALLOWLIST`):
+
+- `.claude/commands/wiki-{experiment,source,lint}.md` and `.claude/skills/wiki-{experiment,source,lint}/` — not copied by adopt; they ship with the agent overlay and are expected to be present in the template clone but adopt does not propagate them to the host.
+- `scripts/wiki-write-protocol/` — not copied by adopt.
+- `features/` and feature install via `--features` — adopt's dry-run prints `NOT IMPLEMENTED YET: Feature install via --features` as an explicit stub limitation.
+
+`--agent=cursor` errors with "not yet supported (see issue #6, deferred)"; `--agent=none` skips the overlay setup step entirely (managed-block and merge TOUCH grants are then recorded as `skipped`, never `failed`, never `applied`).
 
 ## TOUCH grants (host-owned)
 
@@ -110,51 +124,90 @@ grants:
 
 Grant types:
 
-- **`managed-block`**: insert and maintain a sentinel-paired block (e.g. `<!-- lw:wiki-section -->` ... `<!-- /lw:wiki-section -->`); deleting the block returns the host file to its original authority. Mechanism: `lw_inject_block` from the shared library.
-- **`append-only`**: same sentinel pattern, anchored at file end (for `.gitignore` and similar).
-- **`merge`**: `jq` deep-merge with explicit policy for conflicting keys (host wins by default).
+- **`managed-block`**: adopt delegates to the agent overlay's `setup.sh`, which injects sentinel-paired blocks into the host file. For the claude-code overlay applied to CLAUDE.md, this means TWO blocks land: `<!-- lw:memory-boundary --> ... <!-- /lw:memory-boundary -->` and `<!-- lw:wiki-maintenance --> ... <!-- /lw:wiki-maintenance -->`. Deleting either block returns that section of the host file to its original authority. Mechanism: overlay's `setup.sh` calling `lw_inject_block` from the shared library, anchored relative to the host's `### Knowledge Graph` header (or appended at EOF when the header is absent).
+- **`append-only`**: adopt calls `lw_inject_block` directly with a per-target payload anchored at end-of-file. The current append-only grant target is `.gitignore` with sentinel `lw:wiki-rules`; payload is the canonical `wiki/*.wiki/` rule.
+- **`merge`**: adopt delegates to the overlay's `setup.sh --hook` for the jq deep-merge, currently exercised by the `.claude/settings.json: merge` grant which adds the SessionStart hook entry while preserving host's existing keys (host wins on conflicting keys).
 
 Every grant is bounded: adopt never rewrites host prose, only its own fenced region. The operation is therefore *bounded, idempotent, and reversible*.
 
 ## Dry-run report (always available)
 
-`adopt.sh --dry-run` is the safety surface for the host owner: it reports every action by class without applying any. The report classifies each affected path so that the *refusals are legible*.
+`adopt.sh --dry-run` (the default when `--apply` is absent) is the safety surface for the host owner: it reports every action by class without applying any. The report classifies each affected path so that the *refusals are legible*.
+
+Verbatim shape of the real report (host with `CLAUDE.md`, `.gitignore`, and grants for both plus `.claude/settings.json: merge` where the file is absent):
 
 ```
-$ adopt.sh --agent=claude-code --dry-run
+$ bash scripts/adopt.sh --target=/path/to/host
 
-Resolved: <owner>/<repo>     (from origin via lw_name_from_origin)
-Agent overlay: claude-code
-Grants file: .llm-wiki-adopt-grants.yml (3 grants)
+adopt.sh --dry-run
 
-ADD  (template-owned, N files)
+Target:           /path/to/host
+Resolved:         <repo>   (lw_name_from_origin)
+Template:         /path/to/llm-wiki-memory-template
+Agent overlay:    claude-code
+Features:         <none>
+Grants file:      .llm-wiki-adopt-grants.yml (3 grant(s) found)
+
+ADD  (would create N files)
   + llm-wiki.md
   + wiki/init-wiki.sh
   + ...
 
-TOUCH  (host-owned, granted)
-  ~ CLAUDE.md               managed-block (lw:wiki-section)
-  ~ .gitignore              append-only (lw:wiki-rules)
-  ~ .claude/settings.json   merge
+SKIP (already present, identical to template — N files)
+  = scripts/lib/git.sh
 
-REFUSE  (host-owned, no grant)
-  ✗ README.md               no grant
-  ✗ requirements.txt        no grant
+REFUSE (host has a different version — N files)
+  ✗ wiki/init-wiki.sh  (host-modified)
 
-SKIP  (already present, identical)
-  = scripts/lib/git.sh      identical to template
+TOUCH (host-owned, granted — N files)
+  ~ CLAUDE.md                        managed-block
+  ~ .gitignore                       append-only (sentinel lw:wiki-rules)
+  ~ .claude/settings.json            merge
 
-Run without --dry-run to apply ADD + TOUCH.
-A manifest of what was added and touched will be written to .llm-wiki-adopt-log.md.
+GRANT WARNINGS (entries in grants file that did not produce a TOUCH)
+  ! Makefile  (unknown grant target; template has no operation for it)
+  ? .claude/settings.json  (granted but absent in host; grant is moot)
+
+NOT IMPLEMENTED YET (stub limitation, not absent from the design)
+  - Feature install via --features (install_feature from scripts/lib/)
 ```
 
-The *why* column on REFUSE rows is the contract: "no grant" means the host did not enumerate it; "host-modified" means it exists with different content. A surprising REFUSE is a bug to fix in the grants file or the allowlist, never silently in the script.
+Six section headers in fixed order: `ADD`, `SKIP`, `REFUSE`, `TOUCH`, `GRANT WARNINGS`, `NOT IMPLEMENTED YET`. `GRANT WARNINGS` is emitted only when at least one TOUCH grant could not be classified (entries marked `!` are `TOUCH_INVALID`: target unknown or wrong type; entries marked `?` are `TOUCH_MISSING`: target absent on disk).
+
+The `Resolved:` line shows the basename returned by `lw_name_from_origin`, not `<owner>/<repo>` (the `<owner>/` prefix is stripped). The sentinel parenthetical on TOUCH rows only appears for append-only grants where adopt itself owns the sentinel name; managed-block and merge grants delegate to the overlay's `setup.sh` and the parenthetical is omitted (adopt does not own those sentinel names).
+
+The *why* column on REFUSE rows is the contract: "host-modified" means it exists with different content from the template. A surprising REFUSE is a bug to fix in the grants file or the allowlist, never silently in the script.
 
 ## Adoption manifest (`.llm-wiki-adopt-log.md`)
 
 On apply, adopt writes one log file recording what it did. This closes the loop opened by hegu-1's fourth class ("adoption manifest"): the host needs an inventory of what changed on adoption day, separate from later `update-from-template.sh` syncs (which already log to `.llm-wiki-template-log.md`).
 
-The manifest records files added, files touched (with grant type), grants present, agent overlay chosen, template version pinned. Future adopt runs are idempotent: re-running on the same repo with the same grants either SKIPs (already present) or refuses to re-touch (already managed).
+The manifest is append-only across multiple `--apply` runs (each run is its own dated entry). Verbatim shape of one entry as written by the current code:
+
+```markdown
+# llm-wiki adopt log
+
+## [2026-06-25] adopt --apply (phases 1, 2A, 2B, 3)
+- project: <repo>
+- agent: claude-code
+- signals matched: 0 of 3 (none)
+- overlay(s) detected: none
+- ADDed (21 files):
+  - llm-wiki.md
+  - wiki/init-wiki.sh
+  - ...
+- SKIPped (0, byte-equal already)
+- REFUSEd (0, host-modified; left alone)
+- init-wiki: applied (ran wiki/init-wiki.sh --repo-name <repo>)
+- overlay setup: applied (ran wiki/agents/claude-code/setup.sh)
+- TOUCH applied (2):
+  - CLAUDE.md (managed-block): applied via wiki/agents/claude-code/setup.sh
+  - .claude/settings.json (merge): applied via wiki/agents/claude-code/setup.sh --hook
+```
+
+Fields recorded per entry: phases run (heading); project name resolved by `lw_name_from_origin`; agent overlay chosen; composite signals matched on entry to the run (count plus signal names); overlay(s) detected in the host before the run; ADD list; SKIP/REFUSE counts; init-wiki status (`applied`, `already-present`, `failed`, `skipped`); overlay setup status (same vocabulary); TOUCH applied list with per-entry status (`applied`, `already-present`, `skipped`, `failed`).
+
+The current entry does NOT pin a template version (no SHA, no tag); a future iteration could add that field. Re-running `--apply` on the same host with the same grants is bounded by the advisory-abort: the composite detector will report 2-of-3 or higher and route the user to `update-from-template.sh` rather than re-walking the pipeline.
 
 ## Decision: advisory abort when host is already adopted (added 2026-06-25)
 
