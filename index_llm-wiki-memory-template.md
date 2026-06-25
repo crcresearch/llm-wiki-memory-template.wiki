@@ -37,6 +37,7 @@ Catalog of all wiki pages, organized by category.
 - [Lesson-Validation-Methodology](Lesson-Validation-Methodology): structural + behavioral testing
 - [Lesson-Template-Contribution-Discipline](Lesson-Template-Contribution-Discipline): four universal rationalizations for AI agents contributing PRs to the template itself (single-writer default, scope creep, speculative PR numbers, state-locking test assertions). Sister page to Discipline-Gates at the contribution layer
 - [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): leading-slash `.gitignore` entries anchor to whatever repo they end up in; shipping a template-local block through `ALWAYS_FILES` silently shadowed derived projects' real `CLAUDE.md` and `.claude/` paths (2026-06-18 bug report against template HEAD `80e2ee6`, fix in PR #39)
+- [Lesson-Bash32-Empty-Array-Hazard](Lesson-Bash32-Empty-Array-Hazard): on macOS bash 3.2 + `set -u`, `"${arr[@]}"` of a never-pushed empty declared array fires `unbound variable`; invisible on Linux bash 4+ so only surfaces when a fixture's grant pattern reaches the asymmetric empty-array case on macOS CI (2026-06-25, `feature/adopt-sh` Tier-1 fixture, fix in commit `57457db`)
 
 ## Open limitations
 - [Limitation-Prompt-Injection-Residual](Limitation-Prompt-Injection-Residual): dominant residual risk

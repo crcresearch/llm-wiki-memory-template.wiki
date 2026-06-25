@@ -156,6 +156,33 @@ On apply, adopt writes one log file recording what it did. This closes the loop 
 
 The manifest records files added, files touched (with grant type), grants present, agent overlay chosen, template version pinned. Future adopt runs are idempotent: re-running on the same repo with the same grants either SKIPs (already present) or refuses to re-touch (already managed).
 
+## Decision: advisory abort when host is already adopted (added 2026-06-25)
+
+The original idempotency claim above is partially right but understates the failure mode. `adopt.sh` is for *first-time adoption*. Re-running `--apply` on a host that already shows the pattern is not just redundant, it is hazardous: Phase 2B invokes the host's own copy of `wiki/init-wiki.sh` and `wiki/agents/<overlay>/setup.sh`, which may have drifted away from the template's versions (the case [team-ai-Engineering](Adopt-Existing-Repo-Design#test-approach) surfaces). The host's drifted overlay then runs with the template's expectations, and the result is undefined behavior, not idempotent re-application.
+
+Cleaner contract: detect the already-adopted case before any apply work, abort with an advisory, and route the user to `scripts/update-from-template.sh`, which knows about `ALWAYS_FILES` and handles template drift in a scoped way.
+
+Detection uses three harness-agnostic signals:
+
+- **Signal A**: `llm-wiki.md` is byte-identical to the template's
+- **Signal B**: `wiki/agents/discipline-gates.md` is byte-identical to the template's
+- **Signal C**: `wiki/init-wiki.sh` is present
+
+The composite threshold is **2 of 3**. One signal is too weak (any of the three could be present coincidentally in a virgin host the maintainer staged manually); requiring all three is too strict (the team-ai-Engineering case has Signal B drifted but is unambiguously adopted). Two-of-three is the smallest threshold that survives the realistic mix.
+
+`--force` is the escape hatch when the host owner really means a re-apply (rare; mostly for testing the apply path on a fixture that pre-stages signals). The advisory abort is the default, and the dry-run report surfaces the signal count and which signals matched so the maintainer can audit before deciding.
+
+Empirical classifications observed during dry-run testing (2026-06-25):
+
+| Repo | Signals | Outcome |
+|---|---|---|
+| FUNSD (virgin) | 0/3 | proceed with apply |
+| team-ai-Engineering (derived, drifted) | 3/3 | advisory abort, route to update |
+| markov_embeddings_and_rag (prototype, parallel evolution) | 2/3 | advisory abort, route to update |
+| `pad-analytics-workshop`, `pad-ml-pipeline`, `tai_ner` (virgin) | 0/3 | proceed with apply |
+
+All four "already adopted" classifications are correct: re-running adopt against any of them would have invoked a drifted overlay. The classifier protects them.
+
 ## Reusable vs new
 
 | | Reusable from existing infra | New for adopt.sh |
