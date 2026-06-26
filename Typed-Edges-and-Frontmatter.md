@@ -55,3 +55,4 @@ If A links to B, B should link back to A, either with the same edge type or with
 - [Three-Operations](Three-Operations)
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas): how OKF v0.1's untyped-edge stance compares with our typed edges
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): the ontology layer the paper-brief synthesis names as the contribution on top of OKF

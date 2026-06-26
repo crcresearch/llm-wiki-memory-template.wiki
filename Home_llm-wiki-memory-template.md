@@ -57,6 +57,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 - [Analysis-of-Wiki-Push-Race-Pattern](Analysis-of-Wiki-Push-Race-Pattern): production collision in `web_forager` (2026-06-12) reclassifies the [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) prototype from "aspirational" to "empirically needed, wiring is the gap"
 
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas): working analysis of aligning with Google's Open Knowledge Format v0.1, plus empirical GitHub Wiki link-rendering test results
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis reframing the template as an agentic knowledge-bundle system on top of OKF v0.1
 
 ## Governance and meta
 

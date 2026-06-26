@@ -56,3 +56,4 @@ Two would lose the distinction between *adding new knowledge* (ingest) and *main
 - [Discipline-Gates](Discipline-Gates)
 - [Log-Entry-Attribution](Log-Entry-Attribution)
 - [Agent-Overlays](Agent-Overlays)
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that names these operations as the bundle-maintenance vocabulary

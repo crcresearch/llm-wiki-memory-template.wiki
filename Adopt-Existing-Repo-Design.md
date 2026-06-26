@@ -286,3 +286,4 @@ Two layers:
 - The agent-comms feature's `enroll.sh` already demonstrates the "interactive, additive, refuses-to-overwrite" pattern in a smaller setting, adopt generalises that discipline to the full pattern surface.
 - [Multi-Agent-Write-Protocol](Multi-Agent-Write-Protocol) documents the wiki sub-repo concurrency contract that adopt's `init-wiki.sh` step inherits.
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas) vector 4 covers the OKF-bundle import path: what `adopt.sh --seed-from-okf=<bundle>` plausibly does, why it strengthens vectors 2 and 3, and the three open follow-ups on link-syntax translation, frontmatter back-fill, and citation reconciliation.
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing) names adopt as the "take on the pattern non-destructively" lifecycle step (one of five) and folds the seed-from-OKF mode into the bundle-lifecycle narrative.

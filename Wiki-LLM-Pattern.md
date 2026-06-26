@@ -40,4 +40,5 @@ Inspired by the [llm-wiki pattern](https://github.com/tobi/llm-wiki) in the Karp
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Typed-Edges-and-Frontmatter](Typed-Edges-and-Frontmatter)
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas): Google's Open Knowledge Format v0.1 as a formalised, minimal cousin of this pattern
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that names this pattern as the substrate the template extends
 - [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline)

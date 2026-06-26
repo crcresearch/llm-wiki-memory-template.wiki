@@ -90,3 +90,4 @@ Adding a new template file requires adding its path to the appropriate array in 
 - [Implementation-Status](Implementation-Status): current real-vs-aspirational classification
 - [Wiki-Corrections-Log](Wiki-Corrections-Log): receipts for the 2026-05-31 rewrite of this contract section and the 2026-06-12 KG-now-implemented correction
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas): if convention changes land for OKF alignment, propagation flows through `ALWAYS_FILES`
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that names sync-flow as one of the discipline-layer mechanisms above OKF

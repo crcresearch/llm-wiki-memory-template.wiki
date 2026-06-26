@@ -59,3 +59,4 @@ Without the typed-edge contracts, the KG collapses to a directed graph of `menti
 - [Limitation-Inverse-Edges-Missing](Limitation-Inverse-Edges-Missing)
 - [Sync-Flow](Sync-Flow): why `scripts/kg/` does not yet propagate to derived projects
 - [Wiki-Corrections-Log](Wiki-Corrections-Log): receipt for the 2026-06-12 transition from aspirational to implemented
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that names the KG as the query substrate on top of the bundle

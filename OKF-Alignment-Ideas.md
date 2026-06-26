@@ -190,3 +190,4 @@ Three changes I'd not make:
 - [Adopt-Existing-Repo-Design](Adopt-Existing-Repo-Design): the design Priscila is implementing as `scripts/adopt.sh`; the OKF-bundle import path is vector 4 of this analysis
 - [Comms-Feature-Design (agent-comms wiki, external)](https://github.com/LA3D-LLM-Agents/agent-comms/wiki/Comms-Feature-Design): the `ask.sh` clone-and-invoke primitive that vector 5 generalises to OKF bundles
 - [Agent-Federation-Pattern (agent-comms wiki, external)](https://github.com/LA3D-LLM-Agents/agent-comms/wiki/Agent-Federation-Pattern): the federation discipline this analysis proposes extending past template-derived peers
+- [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that assumes this analysis's recommendations are resolved

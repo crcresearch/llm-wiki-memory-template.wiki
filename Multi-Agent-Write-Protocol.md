@@ -170,3 +170,4 @@ The agent does *not* need a separate reconciler, a coordinator service, a distri
 - [[Wiki-Corrections-Log]]: receipts for the 2026-06-01 redesign of this page and the 2026-06-12 reclassification (aspirational → empirically needed).
 - [[Implementation-Status]]: tracks the protocol's status and links to the prototype.
 - [[Analysis-of-Wiki-Push-Race-Pattern]]: 2026-06-12 production collision analysis that reclassifies this protocol from aspirational to empirically needed; outlines the wiring PR.
+- [[Knowledge-Bundles-Framing]]: paper-brief synthesis that names this protocol as the concurrency layer on top of OKF.
