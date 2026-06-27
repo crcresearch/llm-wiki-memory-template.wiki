@@ -60,7 +60,7 @@ The host writing the grants file is the load-bearing trust step: the tool reques
 
 What `adopt.sh` creates if absent. Each line is the path adopt writes; if the path already exists with the same content, the action is SKIP; with different content, REFUSE (host overrode it).
 
-The list is the literal `ADD_ALLOWLIST` array in `scripts/adopt.sh` (21 entries as of `feature/adopt-sh` HEAD `829ba64`):
+The list is the literal `ADD_ALLOWLIST` array in `scripts/adopt.sh` (27 entries as of `feature/adopt-sh` HEAD `8c3a579`):
 
 ```
 PATTERN ROOT (4)
@@ -75,6 +75,14 @@ CLAUDE-CODE OVERLAY (5; fixed list, not gated by --agent yet)
   wiki/agents/claude-code/templates/session-start-hook.sh
   wiki/agents/claude-code/templates/posttooluse-hook.sh
   wiki/agents/claude-code/templates/memory-seed.md
+
+CLAUDE-CODE SLASH COMMANDS + SKILLS (6; added in PR #51 after end-to-end review found CLAUDE.md template referenced them but adopt was not copying them)
+  .claude/commands/wiki-experiment.md
+  .claude/commands/wiki-source.md
+  .claude/commands/wiki-lint.md
+  .claude/skills/wiki-experiment.md
+  .claude/skills/wiki-source.md
+  .claude/skills/wiki-lint.md
 
 SHARED LIBRARY (8; introduced by the bash-lib refactor)
   scripts/lib/common.sh
@@ -100,11 +108,12 @@ Two side-effects, NOT in the array, happen during Phase 2B:
 - `wiki/<repo>.wiki/` is created by `wiki/init-wiki.sh` running in create-mode (Phase 2B step 1), not by an ADD copy.
 - The overlay setup script `wiki/agents/claude-code/setup.sh` runs in Phase 2B step 2 and may write into the host's `CLAUDE.md` (per the managed-block grant) and `.claude/settings.json` (per the merge grant). These writes are governed by the host's grants file, not by the ADD allowlist.
 
+Apply-time honesty (PR #51 item #1): the apply loop captures `mkdir -p` and `cp -p` exit codes. Successful copies land in `APPLIED_ADDS`; failures (permissions, disk full, read-only mount, destination path blocked by a non-directory) land in `FAILED_ADDS` and surface as a dedicated `- ADD FAILED (N files; cp or mkdir -p returned non-zero):` block in the manifest plus a `, N FAILED` clause in the summary stdout line. The manifest stays honest about what is actually on disk.
+
 Deferred surface (named explicitly because the original design sketch listed them, but they are **not** in the current `ADD_ALLOWLIST`):
 
-- `.claude/commands/wiki-{experiment,source,lint}.md` and `.claude/skills/wiki-{experiment,source,lint}/` — not copied by adopt; they ship with the agent overlay and are expected to be present in the template clone but adopt does not propagate them to the host.
 - `scripts/wiki-write-protocol/` — not copied by adopt.
-- `features/` and feature install via `--features` — adopt's dry-run prints `NOT IMPLEMENTED YET: Feature install via --features` as an explicit stub limitation.
+- `features/` and feature install via `--features` — adopt's dry-run prints `NOT IMPLEMENTED YET: Feature install via --features` as an explicit stub limitation (see issue #53 for the warning gap).
 
 `--agent=cursor` errors with "not yet supported (see issue #6, deferred)"; `--agent=none` skips the overlay setup step entirely (managed-block and merge TOUCH grants are then recorded as `skipped`, never `failed`, never `applied`).
 
@@ -130,11 +139,13 @@ Grant types:
 
 Every grant is bounded: adopt never rewrites host prose, only its own fenced region. The operation is therefore *bounded, idempotent, and reversible*.
 
+**Absent targets are not "moot" — they are created from canonical** (PR #51 items 3, 4, 5, after Chris Sweet's end-to-end review). The grant governs *how to safely modify* a host file, not *whether to create* one. When the target is absent the host has no content to preserve, so the canonical install path fires: `append-only` writes the sentinel-wrapped payload into a fresh file; `managed-block` lets init-wiki seed the file from the template then the overlay setup patches it; `merge` lets the overlay's `setup.sh --hook` create the canonical settings file from scratch. The manifest distinguishes the two paths via the status string (`applied` vs `created from canonical`). CLAUDE.md already behaved this way via init-wiki; this brings `.gitignore` and `.claude/settings.json` into the same shape.
+
 ## Dry-run report (always available)
 
 `adopt.sh --dry-run` (the default when `--apply` is absent) is the safety surface for the host owner: it reports every action by class without applying any. The report classifies each affected path so that the *refusals are legible*.
 
-Verbatim shape of the real report (host with `CLAUDE.md`, `.gitignore`, and grants for both plus `.claude/settings.json: merge` where the file is absent):
+Verbatim shape of the real report (virgin host with grants for all three target types, all three targets absent on disk):
 
 ```
 $ bash scripts/adopt.sh --target=/path/to/host
@@ -159,20 +170,19 @@ SKIP (already present, identical to template — N files)
 REFUSE (host has a different version — N files)
   ✗ wiki/init-wiki.sh  (host-modified)
 
-TOUCH (host-owned, granted — N files)
-  ~ CLAUDE.md                        managed-block
-  ~ .gitignore                       append-only (sentinel lw:wiki-rules)
-  ~ .claude/settings.json            merge
+TOUCH (host-owned, granted — 3 files)
+  ~ CLAUDE.md                        managed-block [absent; will create from canonical]
+  ~ .gitignore                       append-only (sentinel lw:wiki-rules) [absent; will create from canonical]
+  ~ .claude/settings.json            merge [absent; will create from canonical]
 
 GRANT WARNINGS (entries in grants file that did not produce a TOUCH)
   ! Makefile  (unknown grant target; template has no operation for it)
-  ? .claude/settings.json  (granted but absent in host; grant is moot)
 
 NOT IMPLEMENTED YET (stub limitation, not absent from the design)
   - Feature install via --features (install_feature from scripts/lib/)
 ```
 
-Six section headers in fixed order: `ADD`, `SKIP`, `REFUSE`, `TOUCH`, `GRANT WARNINGS`, `NOT IMPLEMENTED YET`. `GRANT WARNINGS` is emitted only when at least one TOUCH grant could not be classified (entries marked `!` are `TOUCH_INVALID`: target unknown or wrong type; entries marked `?` are `TOUCH_MISSING`: target absent on disk).
+Six section headers in fixed order: `ADD`, `SKIP`, `REFUSE`, `TOUCH`, `GRANT WARNINGS`, `NOT IMPLEMENTED YET`. `GRANT WARNINGS` is emitted only when at least one grant could not be classified as TOUCH (entries marked `!` are `TOUCH_INVALID`: target unknown to the template, or grant type mismatches the template's operation). Absent host targets are no longer warnings — they become TOUCH rows with the `[absent; will create from canonical]` marker (PR #51 redesign).
 
 The `Resolved:` line shows the basename returned by `lw_name_from_origin`, not `<owner>/<repo>` (the `<owner>/` prefix is stripped). The sentinel parenthetical on TOUCH rows only appears for append-only grants where adopt itself owns the sentinel name; managed-block and merge grants delegate to the overlay's `setup.sh` and the parenthetical is omitted (adopt does not own those sentinel names).
 
@@ -182,7 +192,7 @@ The *why* column on REFUSE rows is the contract: "host-modified" means it exists
 
 On apply, adopt writes one log file recording what it did. This closes the loop opened by hegu-1's fourth class ("adoption manifest"): the host needs an inventory of what changed on adoption day, separate from later `update-from-template.sh` syncs (which already log to `.llm-wiki-template-log.md`).
 
-The manifest is append-only across multiple `--apply` runs (each run is its own dated entry). Verbatim shape of one entry as written by the current code:
+The manifest is append-only across multiple `--apply` runs (each run is its own dated entry). Verbatim shape of one entry as written by the current code, run against a virgin host with all three grants where every granted target is absent:
 
 ```markdown
 # llm-wiki adopt log
@@ -192,18 +202,25 @@ The manifest is append-only across multiple `--apply` runs (each run is its own 
 - agent: claude-code
 - signals matched: 0 of 3 (none)
 - overlay(s) detected: none
-- ADDed (21 files):
+- ADDed (27 files):
   - llm-wiki.md
   - wiki/init-wiki.sh
+  - .claude/commands/wiki-experiment.md
+  - .claude/skills/wiki-experiment.md
   - ...
 - SKIPped (0, byte-equal already)
 - REFUSEd (0, host-modified; left alone)
 - init-wiki: applied (ran wiki/init-wiki.sh --repo-name <repo>)
 - overlay setup: applied (ran wiki/agents/claude-code/setup.sh)
-- TOUCH applied (2):
-  - CLAUDE.md (managed-block): applied via wiki/agents/claude-code/setup.sh
-  - .claude/settings.json (merge): applied via wiki/agents/claude-code/setup.sh --hook
+- TOUCH applied (3):
+  - CLAUDE.md (managed-block): created from canonical and patched via wiki/agents/claude-code/setup.sh
+  - .gitignore (append-only): created from canonical
+  - .claude/settings.json (merge): created from canonical via wiki/agents/claude-code/setup.sh --hook
 ```
+
+TOUCH status vocabulary, per entry: `applied` (host had content, the sentinel-paired block was injected into existing prose); `already-present` (idempotent re-apply detected the sentinel); `created from canonical` (host did not have the file, adopt or the overlay wrote it from the template); `created from canonical and patched via ...` (specific to managed-block: init-wiki seeded, overlay setup patched in one cohesive step); `skipped (reason)` (e.g. `--agent=none, no overlay to set up`); `failed (...)` (the delegated helper exited non-zero; see issue #54 for the stderr-diagnosis gap).
+
+When the apply loop hits `cp -p` or `mkdir -p` failures (PR #51 item #1), an additional `- ADD FAILED (N files; ...)` block appears between `ADDed` and `SKIPped`, listing the paths that could not be written.
 
 Fields recorded per entry: phases run (heading); project name resolved by `lw_name_from_origin`; agent overlay chosen; composite signals matched on entry to the run (count plus signal names); overlay(s) detected in the host before the run; ADD list; SKIP/REFUSE counts; init-wiki status (`applied`, `already-present`, `failed`, `skipped`); overlay setup status (same vocabulary); TOUCH applied list with per-entry status (`applied`, `already-present`, `skipped`, `failed`).
 
@@ -225,24 +242,31 @@ The composite threshold is **2 of 3**. One signal is too weak (any of the three 
 
 `--force` is the escape hatch when the host owner really means a re-apply (rare; mostly for testing the apply path on a fixture that pre-stages signals). The advisory abort is the default, and the dry-run report surfaces the signal count and which signals matched so the maintainer can audit before deciding.
 
-Empirical classifications observed during dry-run testing on 2026-06-25 (all numbers from real script output, not projection):
+Empirical classifications observed during dry-run testing on 2026-06-25 and re-validated against `feature/adopt-sh` HEAD `8c3a579` on 2026-06-27 (all numbers from real script output, not projection):
 
 | Repo | Signals | Outcome | Notes |
 |---|---|---|---|
-| `crcresearch/FUNSD` (fresh clone) | 0/3 | proceed with apply | virgin, 21 ADDs |
+| `crcresearch/FUNSD` (fresh clone) | 0/3 | proceed with apply | virgin, 27 ADDs |
+| `chrissweet/FHI360_Lite` (fresh clone) | 0/3 | proceed with apply | virgin, 27 ADDs; the host where Chris ran the PR #51 end-to-end review |
 | `pad-analytics-workshop` | 0/3 | proceed with apply | virgin |
 | `pad-ml-pipeline` | 0/3 | proceed with apply | virgin |
 | `tai_ner` | 0/3 | proceed with apply | virgin |
 | `CSE-60868` | 0/3 | proceed with apply | virgin |
 | `team-ai-Engineering` | 3/3 | advisory abort, route to update | derived, drifted |
 | `p28-behavioral-test` | 3/3 | advisory abort, route to update | derived |
-| `llm-wiki-branch-test` | 3/3 | advisory abort, route to update | derived, 7 host-modified REFUSEs |
+| `llm-wiki-branch-test` | 3/3 | advisory abort, route to update | derived, host-modified REFUSEs |
 | `markov_embeddings_and_rag` | 2/3 | advisory abort, route to update | prototype, parallel evolution |
 | `llm-wiki-memory-template` (self) | n/a | rejected with "target is the template itself" | self-target guard |
 
 All five "already adopted" classifications are correct: re-running adopt against any of them would have invoked a drifted overlay. The classifier protects them. The self-target guard catches the obvious "adopt the template into itself" mistake before the classifier runs.
 
-End-to-end `--apply` was exercised on two virgins, not just dry-run: a Linux scratch clone of `pad-analytics-workshop` (RC=0, 21 ADDs, manifest written, CLAUDE.md seeded with sentinels) and a macOS bash 3.2.57 scratch host with the `.claude/settings.json: merge` grant pattern that surfaced the bash 3.2 hazard (RC=0 post-fix, GRANT WARNINGS emitted, manifest written, `.claude/` not silently created). The advisory-abort path and the apply path are both covered against real shells, not just CI sandbox.
+End-to-end `--apply` was exercised against real (not synthetic) hosts in three configurations:
+
+- Linux scratch clone of `pad-analytics-workshop` (PR #51 first round): RC=0, 21 ADDs, manifest written, CLAUDE.md seeded with sentinels.
+- macOS bash 3.2.57 scratch virgin with `.claude/settings.json: merge` grant on absent target (PR #51 first round, the bash 3.2 hazard repro): RC=0 post-fix, GRANT WARNINGS emitted, manifest written.
+- Linux scratch clone of `chrissweet/FHI360_Lite` in two configurations (PR #51 review-resolution round, 2026-06-27): **Test A** (all three grants absent — CLAUDE.md, .gitignore, .claude/settings.json) reproducing the original Chris report: RC=0, 27 ADDs, all three `TOUCH applied` entries report `created from canonical` with the right delegation note, on-disk files materialise with the canonical content (CLAUDE.md gets four sentinels, .gitignore gets the wiki rule, settings.json gets the SessionStart hook). **Test B** (all three pre-authored on host): RC=0, 27 ADDs, all three `TOUCH applied` entries report `applied`, host-authored CLAUDE.md title preserved, host's `*.npz` and other rules preserved in .gitignore alongside the new wiki rule, host's `theme: host` and `permissions.allow.Bash` keys preserved in settings.json alongside the merged SessionStart hook.
+
+The advisory-abort path and the apply path are both covered against real shells, not just CI sandbox. Test A and Test B together cover both halves of the absent/present dispatch matrix.
 
 ## Reusable vs new
 
