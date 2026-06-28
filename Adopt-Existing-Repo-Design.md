@@ -268,6 +268,41 @@ End-to-end `--apply` was exercised against real (not synthetic) hosts in three c
 
 The advisory-abort path and the apply path are both covered against real shells, not just CI sandbox. Test A and Test B together cover both halves of the absent/present dispatch matrix.
 
+## Decision: `--github-wiki` flag (added 2026-06-27)
+
+After PR #51 and PR #55 landed, the remaining UX gap in adoption was the four manual github.com clicks before the wiki sub-repo could be pushed: enable Wikis in repo settings, open `<repo>/wiki`, click "Create the first page", then wire the wiki sub-repo's remote and `git push`. `scripts/instantiate.sh` already automated this dance for projects created from the template via `--github-wiki`. Chris recommended (Slack, 2026-06-27) porting the same flag to adopt rather than building a separate `gh` extension; the bundle case for an extension (version pinning, migrate-existing-wiki) had not yet materialized as recurring demand.
+
+PR #59 (`feature/adopt-github-wiki`) ships `--github-wiki` on `adopt.sh` with the same semantics as instantiate. The dispatch is a new Phase 2B sub-step between init-wiki and overlay setup. Status is recorded as a parallel pair (`GITHUB_WIKI_STATUS`, `GITHUB_WIKI_DETAIL`) in the manifest, decoupled from `init-wiki` so the manifest can faithfully report both the wiki-bootstrap outcome and the init-wiki outcome.
+
+Behavior matrix (status vocabulary recorded under `- github-wiki: <status> (<detail>)` in the manifest):
+
+| `--github-wiki` | Host has origin? | Origin host | Wiki on GitHub? | Seed-push result | Status |
+|---|---|---|---|---|---|
+| no | * | * | * | * | `skipped (not requested)` |
+| yes | no | * | * | n/a | `skipped (no origin remote on target; cannot derive wiki URL)` |
+| yes | yes | non-github | * | n/a | `skipped (non-github host '<host>')` |
+| yes | yes | github | yes (ls-remote responds) | n/a | `wiki-already-materialized (<url> responds; skipping seed push)`; init-wiki invoked with `--github` (clones existing) |
+| yes | yes | github | no | success | `applied (seed-push to <url> (master))`; init-wiki with `--github` |
+| yes | yes | github | no | 404/failure | `failed (seed-push 404; GitHub UI step required (open <repo>/wiki, create Home, re-run --github-wiki))`; workaround printed to stderr; init-wiki without `--github` (local fallback); **adopt exit 0** |
+
+Non-github origin handling: an inline host check (`case "$host" in *github*) ... ;; *) skip ;; esac`) runs **before** the call to `lw_wiki_url` so the helper's `lw_die` (per design D1) is never tripped. The dispatch soft-skips instead of crashing the script, matching adopt's additive contract: Phase 1 ADD and Phase 2A TOUCH have already executed; aborting now would leave the host half-adopted.
+
+Dry-run preview (when `--github-wiki` is passed without `--apply`): the dispatch runs only read-only probes (`lw_origin_url`, host check, `lw_wiki_url`, `git ls-remote`) and emits a `GITHUB WIKI (--github-wiki preview; read-only)` section in the report with `would-apply` / `would-skip` status prefixed accordingly. No mutation, no manifest written.
+
+Empirical sweep (2026-06-27, dry-run preview against the same 9 real repos covered above):
+
+| Repo | Preview status |
+|---|---|
+| `crcresearch/FUNSD` | would-skip (wiki already materialized) |
+| `team-ai-Engineering` | would-skip (wiki already materialized) |
+| `markov_embeddings_and_rag` | would-skip (wiki already materialized) |
+| `pad-analytics-workshop`, `pad-ml-pipeline`, `tai_ner`, `CSE-60868` | would-apply (seed-push to `<origin>.wiki.git`) |
+| `p28-behavioral-test`, `llm-wiki-branch-test` | would-skip (no origin remote on target) |
+
+End-to-end on real hosts: Linux scratch clone of `crcresearch/FUNSD` with a fake-github origin reproducing the 404 path; manifest shows `github-wiki: failed (seed-push 404; ...)` AND `init-wiki: applied (ran wiki/init-wiki.sh --repo-name funsd-adopt-test)` with no `--github` flag (local fallback fired). Adopt exit 0. macOS bash 3.2.57 verification against `chrissweet/FHI360_Lite` covers three scenarios (no-origin soft-skip, fake-github 404 fallback, dry-run preview); all 12 verification points pass.
+
+Agent orthogonality: the github-wiki dispatch is independent of `--agent`. The wiki sub-repo is useful regardless of which agent consumes it, so `--github-wiki --agent=none` still attempts the seed-push and reports the same status vocabulary. Only the *overlay setup* and the agent-mediated TOUCH grants (managed-block on CLAUDE.md, merge on `.claude/settings.json`) skip when `--agent=none`. The append-only TOUCH grant on `.gitignore` runs regardless.
+
 ## Reusable vs new
 
 | | Reusable from existing infra | New for adopt.sh |
