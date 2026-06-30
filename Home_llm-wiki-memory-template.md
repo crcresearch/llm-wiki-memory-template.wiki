@@ -58,6 +58,7 @@ This wiki is itself an instance of the pattern it documents. The pages here capt
 
 - [OKF-Alignment-Ideas](OKF-Alignment-Ideas): working analysis of aligning with Google's Open Knowledge Format v0.1, plus empirical GitHub Wiki link-rendering test results
 - [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis reframing the template as an agentic knowledge-bundle system on top of OKF v0.1
+- [Cursor-Overlay-Validation](Cursor-Overlay-Validation): first live validation of the Cursor overlay on a real adopting project (2026-06-30); closes the README's "shipped but unvalidated" gap with 4 behavioural tests + 2 non-blocking observations
 
 ## Governance and meta
 
