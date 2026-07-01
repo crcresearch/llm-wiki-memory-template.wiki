@@ -110,10 +110,10 @@ Two side-effects, NOT in the array, happen during Phase 2B:
 
 Apply-time honesty (PR #51 item #1): the apply loop captures `mkdir -p` and `cp -p` exit codes. Successful copies land in `APPLIED_ADDS`; failures (permissions, disk full, read-only mount, destination path blocked by a non-directory) land in `FAILED_ADDS` and surface as a dedicated `- ADD FAILED (N files; cp or mkdir -p returned non-zero):` block in the manifest plus a `, N FAILED` clause in the summary stdout line. The manifest stays honest about what is actually on disk.
 
-Deferred surface (named explicitly because the original design sketch listed them, but they are **not** in the current `ADD_ALLOWLIST`):
+Deferred surface — updated 2026-07-01. The original design sketch deferred two payloads; the manifest consolidation (PR #60) closed one of them:
 
-- `scripts/wiki-write-protocol/` — not copied by adopt.
-- `features/` and feature install via `--features` — adopt's dry-run prints `NOT IMPLEMENTED YET: Feature install via --features` as an explicit stub limitation (see issue #53 for the warning gap).
+- `scripts/wiki-write-protocol/` — **now copied by adopt**: the tree is in `TEMPLATE_SHARED_INFRA` in `scripts/lib/template-manifest.sh`, and the `manifest-convergence` smoke fixture proves adopt's on-disk output matches instantiate's for that array. (Before PR #60 it was absent from the old `ADD_ALLOWLIST`.)
+- Feature install via `--features` — still deferred: the flag is parsed but `install_feature` is never invoked. Adopt's report prints it under `NOT IMPLEMENTED YET (planned; parsed but not wired, not absent from the design)` (wording updated in PR #67; see issue #53 for the warning gap).
 
 `--agent=cursor` errors with "not yet supported (see issue #6, deferred)"; `--agent=none` skips the overlay setup step entirely (managed-block and merge TOUCH grants are then recorded as `skipped`, never `failed`, never `applied`).
 
@@ -178,7 +178,7 @@ TOUCH (host-owned, granted — 3 files)
 GRANT WARNINGS (entries in grants file that did not produce a TOUCH)
   ! Makefile  (unknown grant target; template has no operation for it)
 
-NOT IMPLEMENTED YET (stub limitation, not absent from the design)
+NOT IMPLEMENTED YET (planned; parsed but not wired, not absent from the design)
   - Feature install via --features (install_feature from scripts/lib/)
 ```
 

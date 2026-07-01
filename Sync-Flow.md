@@ -9,67 +9,41 @@ tags: [sync, maintenance]
 
 How template improvements propagate from the template repository to existing derived projects.
 
-## The contract: five arrays in two sync scripts
+## The contract: one manifest, three consumer scripts
 
-`scripts/update-from-template.sh` and `scripts/check-template-version.sh` both maintain the same five arrays, byte-for-byte aligned with each other. Together they define what gets synced into derived projects, what gets re-substituted after sync, and what is deliberately not synced. The arrays as currently in `main`:
+Since PR #60 (merged 2026-06-28), the sync contract lives in a single file: `scripts/lib/template-manifest.sh`. `scripts/update-from-template.sh`, `scripts/check-template-version.sh`, and `scripts/adopt.sh` all `source` it and assemble their working set from its arrays via `lw_manifest_assemble_active_files`. **To add or remove a template-synced file, edit the manifest and nothing else.** This page describes the array *roles*; the file lists themselves are deliberately not duplicated here — the manifest is the source of truth, and the previous version of this page proved that a copied list rots (see [Wiki-Corrections-Log](Wiki-Corrections-Log)).
 
-### `ALWAYS_FILES` (agent-agnostic core, always synced)
+The six arrays, as of template `main` @ `c19eec8` (2026-07-01):
 
-Eight files that ship to every derived project regardless of overlay:
+### `TEMPLATE_SHARED_INFRA` (agent-agnostic core, always synced)
 
-- `llm-wiki.md`
-- `wiki/init-wiki.sh`
-- `wiki/agents/README.md`
-- `wiki/agents/discipline-gates.md`
-- `wiki/agents/verification-gate.md`
-- `scripts/update-from-template.sh`
-- `scripts/check-template-version.sh`
-- `.gitignore`
+32 files that ship to every derived project regardless of overlay: `llm-wiki.md`, `wiki/init-wiki.sh`, the `wiki/agents/*.md` shared docs, both sync scripts, the feature-flag scripts, the whole `scripts/lib/*.sh` shared library, `features/README.md`, and the `scripts/wiki-write-protocol/` tree.
 
-### `CLAUDE_FILES` (conditional on Claude Code presence)
+### `TEMPLATE_OVERLAY_CLAUDE` / `TEMPLATE_OVERLAY_CURSOR` (conditional on overlay presence)
 
-Synced only if the derived project has `.claude/` or `wiki/agents/claude-code/`:
+The per-agent files (13 Claude Code, 6 Cursor). In update/check the overlay is activated by directory presence on disk (`.claude/` or `wiki/agents/claude-code/`; `.cursor/` or `wiki/agents/cursor/`); in adopt it is activated by the `--agent` flag.
 
-- `.claude/commands/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
-- `.claude/skills/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
-- `wiki/agents/claude-code/setup.sh`
-- `wiki/agents/claude-code/README.md`
-- `wiki/agents/claude-code/templates/claude-md-snippet.md`
-- `wiki/agents/claude-code/templates/memory-seed.md`
-- `wiki/agents/claude-code/templates/session-start-hook.sh`
+### `TEMPLATE_SUBSTITUTE_FILES` (require `{{REPO_NAME}}` substitution after sync)
 
-### `CURSOR_FILES` (conditional on Cursor presence)
+The wiki-* slash commands, skills, and cursor rules (10 files) ship with literal `{{REPO_NAME}}` tokens that must be substituted by the derived project's `$REPO_NAME` after copy.
 
-Synced only if the derived project has `.cursor/` or `wiki/agents/cursor/`:
+### `TEMPLATE_HOST_OWNED` (template defines the operation, host owns the content)
 
-- `.cursor/rules/wiki-as-memory.mdc`, `wiki-experiment.mdc`, `wiki-source.mdc`, `wiki-lint.mdc`
-- `wiki/agents/cursor/setup.sh`
-- `wiki/agents/cursor/README.md`
+`CLAUDE.md` (managed-block), `.gitignore` (append-only), `.claude/settings.json` (merge). **update-from-template does not touch these at all** — `.gitignore` in particular moved here from the old always-synced list; the post-sync report prints an advisory when the host's `.gitignore` diverges from the template's, and the host back-ports manually. Adopt uses these entries to seed its default TOUCH grants.
 
-### `ONE_SHOT_FILES` (consumed by `instantiate.sh`, never re-synced)
+### `TEMPLATE_ONE_SHOT` (consumed by `instantiate.sh`, never synced)
 
-Listed for documentation only; the sync logic does not iterate over this array:
-
-- `scripts/instantiate.sh` (self-deletes after a successful instantiation)
-- `CLAUDE.md.template` and `README.md.template` (consumed and removed by `instantiate.sh`; the derived project owns its `CLAUDE.md` and `README.md` directly thereafter)
-- `.claude/settings.json.template`
-- `.cursorrules.template`
-
-### `SUBSTITUTE_FILES` (require `{{REPO_NAME}}` substitution after sync)
-
-The wiki-* slash commands, skills, and cursor rules all ship with literal `{{REPO_NAME}}` tokens that must be substituted by the derived project's `$REPO_NAME` after pulling from `template/main`:
-
-- `.claude/commands/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
-- `.claude/skills/wiki-experiment.md`, `wiki-source.md`, `wiki-lint.md`
-- `.cursor/rules/wiki-as-memory.mdc`, `wiki-experiment.mdc`, `wiki-source.mdc`, `wiki-lint.mdc`
+Documentation-only record: `scripts/instantiate.sh` (self-deletes after a successful instantiation), `CLAUDE.md.template`, `README.md.template`, `.claude/settings.json.template`, `.cursorrules.template`. The sync logic does not iterate over this array.
 
 ### Not on any list
 
-`scripts/kg/` (the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline), shipped in PR #14) exists in the template repo but is **not yet listed in `ALWAYS_FILES`** in either sync script. Derived projects therefore do not automatically receive the KG pipeline on `update-from-template.sh`. The current plan is to ship it as an opt-in feature under `features/kg/` (using the feature-flag framework from [RFC #13](https://github.com/crcresearch/llm-wiki-memory-template/issues/13)) rather than promoting it to `ALWAYS_FILES`.
+`scripts/kg/` (the [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline), shipped in PR #14) exists in the template repo but is **not in the manifest's sync arrays**. Derived projects therefore do not automatically receive the KG pipeline on `update-from-template.sh`. The current plan is to ship it as an opt-in feature under `features/kg/` (using the feature-flag framework from [RFC #13](https://github.com/crcresearch/llm-wiki-memory-template/issues/13)) rather than promoting it to `TEMPLATE_SHARED_INFRA`.
 
-## The footgun
+## The footgun (resolved 2026-06-28)
 
-Adding a new template file requires adding its path to the appropriate array in **both** sync scripts. Forgetting this is silent: derived projects simply never receive the file, while the per-overlay procedures that reference it find a dead reference. PR #1 hit this for both `discipline-gates.md` and `verification-gate.md`; Priscila caught it as review point 3 and the fix landed before merge. See [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift).
+Historically, adding a new template file required updating parallel arrays in **both** sync scripts (and later a third copy in `adopt.sh`). Forgetting one was silent: derived projects simply never received the file, while the per-overlay procedures that reference it found a dead reference. PR #1 hit this for both `discipline-gates.md` and `verification-gate.md`; Priscila caught it as review point 3. See [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift).
+
+The manifest consolidation (PR #60) closed the class: there is one array set, and two test fixtures lock the contract — `scripts/test/tests/unit/manifest-shape/` enforces the cross-array invariants (every path exists in the tree, no double-ownership, every substitute entry contains `{{REPO_NAME}}`), and `scripts/test/tests/smoke/manifest-convergence/` proves adopt and instantiate produce a convergent on-disk file set.
 
 ## Version stamping
 
@@ -84,10 +58,10 @@ Adding a new template file requires adding its path to the appropriate array in 
 - [Template-vs-Derived-Projects](Template-vs-Derived-Projects)
 - [Agent-Overlays](Agent-Overlays)
 - [Lesson-Parallel-File-Drift](Lesson-Parallel-File-Drift)
-- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): scope-sensitive content (leading-slash `.gitignore` entries) shipped through `ALWAYS_FILES` matched the wrong root in derived repos
-- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): the `scripts/kg/` payload that is not yet in `ALWAYS_FILES`
+- [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): scope-sensitive content (leading-slash `.gitignore` entries) shipped through the then-current always-synced list matched the wrong root in derived repos; `.gitignore` is host-owned since PR #60
+- [Knowledge-Graph-Pipeline](Knowledge-Graph-Pipeline): the `scripts/kg/` payload that is not in the manifest's sync arrays
 - [Governance](Governance): the three-tier model that frames where new template assets get placed
 - [Implementation-Status](Implementation-Status): current real-vs-aspirational classification
 - [Wiki-Corrections-Log](Wiki-Corrections-Log): receipts for the 2026-05-31 rewrite of this contract section and the 2026-06-12 KG-now-implemented correction
-- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): if convention changes land for OKF alignment, propagation flows through `ALWAYS_FILES`
+- [OKF-Alignment-Ideas](OKF-Alignment-Ideas): if convention changes land for OKF alignment, propagation flows through the manifest's sync arrays
 - [Knowledge-Bundles-Framing](Knowledge-Bundles-Framing): paper-brief synthesis that names sync-flow as one of the discipline-layer mechanisms above OKF
