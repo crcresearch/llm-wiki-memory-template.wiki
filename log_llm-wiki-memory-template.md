@@ -340,3 +340,9 @@ Chronological record of wiki activity.
 - [Lesson-Gitignore-Anchor-Propagation](Lesson-Gitignore-Anchor-Propagation): status-update section added — the sync channel behind the incident no longer exists (`.gitignore` is `TEMPLATE_HOST_OWNED`); substantive correction: the auto-heal promise no longer operates, a derived repo carrying the bad block keeps it until someone acts on the divergence advisory; guidance retargeted at adopt's append-only grant payload
 - One-liners describing Sync-Flow on [Home_llm-wiki-memory-template](Home_llm-wiki-memory-template) and the index updated to match; historical narratives (log entries, Wiki-Corrections-Log, lesson incident sections) left untouched as history
 - Verification gate caught one error in this very pass: the draft claimed `TEMPLATE_SHARED_INFRA` has 34 files; sourcing the manifest measures 32 — corrected before commit
+
+## [2026-07-15] lint | Sync-Flow: replace pinned array counts with count-free descriptions
+- by: Priscila Saboia Moreira via claude-code
+- Why: two count-rots in two weeks. The page was pinned to `main @ c19eec8` (2026-07-01) with "32 files" for `TEMPLATE_SHARED_INFRA` and "13 Claude Code"; PR #76 made 32→34 and PR #80 made 13→14. Both verified today by sourcing `scripts/lib/template-manifest.sh`: measured 34 / 14 / 6 / 10 (SHARED_INFRA / OVERLAY_CLAUDE / OVERLAY_CURSOR / SUBSTITUTE_FILES).
+- What changed: the SHA/date pin replaced with "the manifest itself is always the authoritative list; count them by sourcing it"; all inline counts (32, 13/6, 10 files) removed from the array descriptions; a parenthetical added noting the manifest lists itself and `wiki/Edge-Types.md.template` since PR #76 (verified present in the `TEMPLATE_SHARED_INFRA` array).
+- File lists remain deliberately not duplicated on the page — descriptive group enumerations kept, the manifest stays the single source of truth.
