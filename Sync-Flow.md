@@ -13,19 +13,19 @@ How template improvements propagate from the template repository to existing der
 
 Since PR #60 (merged 2026-06-28), the sync contract lives in a single file: `scripts/lib/template-manifest.sh`. `scripts/update-from-template.sh`, `scripts/check-template-version.sh`, and `scripts/adopt.sh` all `source` it and assemble their working set from its arrays via `lw_manifest_assemble_active_files`. **To add or remove a template-synced file, edit the manifest and nothing else.** This page describes the array *roles*; the file lists themselves are deliberately not duplicated here — the manifest is the source of truth, and the previous version of this page proved that a copied list rots (see [Wiki-Corrections-Log](Wiki-Corrections-Log)).
 
-The six arrays, as of template `main` @ `c19eec8` (2026-07-01):
+The six arrays (the manifest itself is always the authoritative list; count them with `source scripts/lib/template-manifest.sh` if you need numbers):
 
 ### `TEMPLATE_SHARED_INFRA` (agent-agnostic core, always synced)
 
-32 files that ship to every derived project regardless of overlay: `llm-wiki.md`, `wiki/init-wiki.sh`, the `wiki/agents/*.md` shared docs, both sync scripts, the feature-flag scripts, the whole `scripts/lib/*.sh` shared library, `features/README.md`, and the `scripts/wiki-write-protocol/` tree.
+The files that ship to every derived project regardless of overlay: `llm-wiki.md`, `wiki/init-wiki.sh`, the `wiki/agents/*.md` shared docs, both sync scripts, the feature-flag scripts, the whole `scripts/lib/*.sh` shared library, `features/README.md`, and the `scripts/wiki-write-protocol/` tree. (Since PR #76 the manifest also lists itself and `wiki/Edge-Types.md.template`, so derived projects receive the manifest on sync.)
 
 ### `TEMPLATE_OVERLAY_CLAUDE` / `TEMPLATE_OVERLAY_CURSOR` (conditional on overlay presence)
 
-The per-agent files (13 Claude Code, 6 Cursor). In update/check the overlay is activated by directory presence on disk (`.claude/` or `wiki/agents/claude-code/`; `.cursor/` or `wiki/agents/cursor/`); in adopt it is activated by the `--agent` flag.
+The per-agent files for each overlay. In update/check the overlay is activated by directory presence on disk (`.claude/` or `wiki/agents/claude-code/`; `.cursor/` or `wiki/agents/cursor/`); in adopt it is activated by the `--agent` flag.
 
 ### `TEMPLATE_SUBSTITUTE_FILES` (require `{{REPO_NAME}}` substitution after sync)
 
-The wiki-* slash commands, skills, and cursor rules (10 files) ship with literal `{{REPO_NAME}}` tokens that must be substituted by the derived project's `$REPO_NAME` after copy.
+The wiki-* slash commands, skills, and cursor rules ship with literal `{{REPO_NAME}}` tokens that must be substituted by the derived project's `$REPO_NAME` after copy.
 
 ### `TEMPLATE_HOST_OWNED` (template defines the operation, host owns the content)
 
